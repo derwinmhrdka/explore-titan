@@ -77,12 +77,32 @@ box(44,.1,7.2,0x34373b,0,-.07,32.6);
 box(14,.2,16.4,0x3a3c40,0,-1.86,44).rotation.x=Math.atan(3.5/16);
 for(let z=38;z<52;z+=4){const m=box(.2,.03,1.8,0xf4e6bd,0,-3.5*(z-36)/16+.02,z);m.rotation.x=Math.atan(3.5/16)}
 box(60,.2,34,0x34373b,0,-3.62,69);for(let x=-27;x<=27;x+=6)box(3,.03,.2,0xf4e6bd,x,-3.5,68);
-for(const x of [-8,8]){box(1.1,6,1.1,0xefe7d6,x,-.5,52);box(1.4,.3,1.4,0xc2a25a,x,2.6,52)}box(17,1,.7,0x2a241a,0,3.2,52);
-for(const r of [0,Math.PI]){const g=new T.Group();g.position.set(0,3.2,52);g.rotation.y=r;S.add(g);text(g,'TITAN GATE',7,.8,0,0,.37,'#ffe3a1')}
 function tree(x,y,z){const t=new T.Mesh(new T.CylinderGeometry(.18,.28,2.2,8),mat(0x7a5a3a));t.position.set(x,y+1.1,z);t.castShadow=true;S.add(t);
 for(const [dx,dy,r] of [[0,3,1.3],[-.7,2.5,.9],[.7,2.6,.95]]){const m=new T.Mesh(new T.IcosahedronGeometry(r,1),mat(0x5f9a5a));m.position.set(x+dx,y+dy,z);m.castShadow=true;S.add(m)}}
-for(const [x,z,h,c] of [[-31,62,9,0xd9c3a0],[-31,76,12,0x9fb3c2],[31,62,11,0xc9a08a],[31,76,8,0xd9c3a0],[-14,90,10,0xc9a08a],[0,90,14,0x9fb3c2],[14,90,9,0xd9c3a0]]){box(9,h,9,c,x,h/2-3.5,z);for(let y=-1;y<h-5;y+=2.4)box(9.1,1,9.1,0x2f4556,x,y,z)}
-for(const x of [-18,-9,9,18]){tree(x,-3.5,58);box(.15,4,.15,0x555a60,x,-1.5,78);box(.5,.3,.5,new T.MeshBasicMaterial({color:0xfff1c4}),x,.6,78)}
+const Y=-3.5;
+function paver(base,line,w,d,x,y,z,bw){const t=canvasTex(256,256,g=>{g.fillStyle=line;g.fillRect(0,0,256,256);for(let r=0;r<8;r++)for(let c=-1;c<4;c++){g.fillStyle=base;g.globalAlpha=.75+Math.random()*.25;g.fillRect(c*64+(r%2)*32+2,r*32+2,60,28)}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(w/bw,d/bw);const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:t,roughness:.75}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;S.add(m)}
+paver('#a89d90','#6f675e',52,32,0,Y+.02,68,3);
+for(const x of [-18,-13,-8,8,13,18]){box(.14,.02,5,0xf2c318,x,Y+.04,73.5)}box(36,.02,.14,0xf2c318,0,Y+.04,70.8);
+for(const [x,z] of [[-15,62],[-12.4,62],[-9.8,62]]){box(.14,10,.14,0xf2f2f2,x,Y+5,z)}box(1.8,.55,.05,0xd6262c,-14.1,Y+9.6,62);box(1.8,.55,.05,0xffffff,-14.1,Y+9.05,62);
+// menara kaca biru dan gedung parkir
+const kaca=canvasTex(256,512,g=>{const gr=g.createRadialGradient(80,120,20,128,256,420);gr.addColorStop(0,'#bfe3fb');gr.addColorStop(1,'#2f6fae');g.fillStyle=gr;g.fillRect(0,0,256,512);g.fillStyle='#e8f1f7';for(let x=0;x<256;x+=18)g.fillRect(x,0,2,512);for(let y=0;y<512;y+=24)g.fillRect(0,y,256,3)});
+const km=new T.MeshStandardMaterial({map:kaca,roughness:.15,metalness:.4});
+box(10,40,16,km,-35,Y+24,64);box(9.6,39,8,km,-35.4,Y+23.5,52);box(.6,30,1,0xf2f2f2,-29.8,Y+22,56.5);for(let y=8;y<34;y+=2)box(1.2,.25,3,0xf2f2f2,-29.6,Y+y,56.5);box(3,2.2,6,0xf2f2f2,-29,Y+24,62);box(9,4,22,0xb9b2a4,-35,Y+2,60);
+for(let y=0;y<9;y++)box(8,.7,18,0xf2f2f2,33,Y+1+y*1.7,62);
+// gate Titan Center
+for(const x of [-9,9])box(1,5.6,1.4,0xb9bec4,x,Y+2.8,84);box(21,.6,3.6,0xd9dcdf,0,Y+5.9,84);
+for(const [r,dz] of [[0,1.85],[Math.PI,-1.85]]){const g=new T.Group();g.position.set(0,Y+7.1,84+dz*.2);g.rotation.y=r;S.add(g);text(g,'Titan Center',13,1.9,0,0,.02,'#9e1b25')}
+for(const x of [-3.6,3.6]){box(1.5,2.6,1.5,0xf2f2f2,x,Y+1.3,84);box(1.54,.9,1.54,0x2f4556,x,Y+1.7,84);box(1.9,.2,1.9,0x777f86,x,Y+2.7,84);box(2.2,.12,.12,0xd6262c,x>0?x+1.9:x-1.9,Y+1.1,84)}
+// jalan raya di luar area
+box(70,.1,10,0x2e3034,0,Y-.04,95);for(let x=-32;x<=32;x+=6)box(3,.02,.18,0xffffff,x,Y+.03,95);
+for(const x of [-19,19])box(22,.3,3,0x5f9a5a,x,Y+.1,88);box(70,.2,3,0x5f9a5a,0,Y,101.5);
+const iklan=new T.Group();iklan.position.set(13,Y+4.5,86.5);S.add(iklan);box(3.4,6,.3,0x7a1f27,0,0,0,iklan);text(iklan,'TITAN CENTER',3,.6,0,2.2,.17,'#ffffff');box(2.8,3.6,.05,0xbfe4ef,0,-.4,.18,iklan);box(.4,2,.4,0x777f86,0,-4,0,iklan);
+for(const x of [-26,-15,15,26]){tree(x,Y,88);tree(x+4,Y,102)}
+paver('#565a60','#2c2f33',40,15.8,0,.012,28.3,2.6);
+for(const x of [-12,12]){box(1.3,6,1.3,0xf9f4e8,x,3,28);box(.2,6,1.34,0xb9bec4,x-.4,3,28)}
+for(let x=-6;x<=6;x+=1.5)box(.18,.18,7,0xd9dcdf,x,6.45,24);
+box(.1,1.6,.1,0xb9bec4,9,.8,26);const sg=new T.Group();sg.position.set(9,1.9,26);S.add(sg);box(1.1,1,.08,0x1f4fa8,0,0,0,sg);for(const r of [0,Math.PI]){const g=new T.Group();g.rotation.y=r;sg.add(g);text(g,'Drop Off',1,.34,0,-.2,.05,'#ffffff');text(g,'↙',.6,.5,0,.22,.05,'#ffffff')}
+for(const [i,c] of [0x2468b4,0xd9c22e,0x2f8a4c].entries())box(.6,1,.6,c,-5.2-i*.65,.5,20.9);
 box(14,.35,7,0xf9f4e8,0,6,24);box(14,.12,.1,0xc2a25a,0,5.8,27.5);for(const x of [-6.5,6.5])box(.5,6,.5,0xc2a25a,x,3,27);
 text(S,'DROP OFF',5,.8,0,.02,27.8,'#5a4515');S.children[S.children.length-1].rotation.x=-Math.PI/2;
 function car(x,z,c,y=0){const g=new T.Group();g.position.set(x,y,z);S.add(g);const paint=new T.MeshStandardMaterial({color:col(c),roughness:.2,metalness:.6});
@@ -90,9 +110,19 @@ function side(pts,depth,m){const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo
 side([[-2.2,.5],[2.2,.5],[2.25,.95],[1.2,1.2],[-2.1,1.2]],1.8,paint);side([[-1.6,1.2],[1.1,1.2],[.45,1.9],[-1.1,1.9]],1.6,paint);side([[-1.35,1.3],[.85,1.3],[.4,1.76],[-1,1.76]],1.82,mat(0x222a33));
 const wg=new T.CylinderGeometry(.45,.45,.3,20),hg=new T.CylinderGeometry(.22,.22,.32,12);for(const a of [-1.4,1.4])for(const b of [-1,1])for(const [geo,cl] of [[wg,0x111114],[hg,0xb9bec4]]){const w=new T.Mesh(geo,mat(cl));w.rotation.x=Math.PI/2;w.position.set(a,.45,b);g.add(w)}
 for(const b of [-.6,.6]){box(.06,.16,.35,new T.MeshBasicMaterial({color:0xfff1c4}),2.32,.85,b,g);box(.06,.16,.35,new T.MeshBasicMaterial({color:0xd6262c}),-2.3,1,b,g)}}
-car(-14,72,0x1d3a66,-3.5);car(14,64,0xe0b23a,-3.5);
-car(-5,30.6,0xf2f2f0);car(5,30.6,0x8d1c22);car(13,34,0x1d3a66);
+for(const [i,x] of [-15.5,-10.5,10.5,15.5].entries())car(x,73.5,[0xf2f2f0,0x17191f,0xb9bec4,0x8d1c22][i],Y);S.children.slice(-4).forEach(g=>g.rotation.y=Math.PI/2);car(9,58,0x17191f,Y);car(-12,95,0x17191f,Y);
 for(const x of [-17,-10,10,17])tree(x,0,37);
+// lobby Titan Center
+const chrome=new T.MeshStandardMaterial({color:col(0x6b7075),roughness:.08,metalness:1,envMapIntensity:1.4});
+const warm=new T.MeshBasicMaterial({color:0xffe2a6,toneMapped:false});
+for(const x of [-4.6,4.6]){box(1.5,4,1.5,0xf7f2e6,x,2,-3);box(1.6,.2,1.6,0xc2a25a,x,.1,-3);
+const up=new T.Mesh(new T.CylinderGeometry(1.25,1.06,6.5,4),chrome);up.rotation.y=Math.PI/4;up.position.set(x,7.25,-3);S.add(up);
+for(const s of [-1,1]){box(.06,10,.04,0x111114,x+s*.3,5,-2.2);box(.16,.8,.06,warm,x+s*.3,3.6,-2.19)}box(.4,.7,.4,0xb9bec4,x+1.1,.35,-2.6)}
+box(3,.35,.9,0x17191f,0,.62,-10);for(const x of [-1.3,1.3])box(.1,.45,.7,0xb9bec4,x,.23,-10);
+box(.1,.1,6,warm,8.72,.12,-8);box(.12,1.1,1.8,0x17191f,9.2,2.05,-7);const wc=new T.Group();wc.position.set(9.12,2.08,-7);wc.rotation.y=-H;S.add(wc);text(wc,'WELCOME TO TITAN',1.65,.9,0,0,.02,'#9e1b25','#ffffff');
+for(const z of [-16,-11,9,15]){box(.08,1.3,2,0x2a241a,-11.75,2.8,z);box(.1,1.1,1.8,[0xd98a3a,0x2f6fae,0x5f9a5a,0x8d1c22][(z+16)%4],-11.72,2.8,z)}
+for(const y of [3.9,6.4]){box(.7,.25,28,0xf9f4e8,11.5,y,-5);box(.08,.9,28,glass,11.15,y+.55,-5);box(.12,.08,28,0xc2a25a,11.15,y+1.05,-5);box(.06,.06,28,warm,11.2,y-.16,-5)}
+for(let x=-9;x<=9;x+=4.5)for(let z=-16;z<=16;z+=8){const q=new T.Sprite(glowM);q.position.set(x,8.8,z);q.scale.set(.7,.7,1);S.add(q)}
 // lantai 11
 const carpet=new T.Mesh(new T.PlaneGeometry(24,28),new T.MeshStandardMaterial({color:col(0x6d7078),roughness:1,bumpMap:surf('stone',.14).h,bumpScale:.02}));carpet.rotation.x=-Math.PI/2;carpet.position.set(100,0,-8);carpet.receiveShadow=true;S.add(carpet);
 floorAt(100,12,6,12);
@@ -198,14 +228,15 @@ addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')jump()});addEventLis
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d;
 const areas=[[-11.3,11.3,-19.3,19.3],[-21.3,-10,-2.3,2.3],[10,21.3,10.7,15.3],[-14,14,20.7,35],[-3.4,3.4,-27.3,-20.7],[97.6,102.4,5,17.4],[88.6,111.4,-21.3,5.3]];
-const obs=[[8,12,-11.7,-4.3],[-12,-8.8,13.8,19.2],[-12,-9.5,3.8,12.5],[-7.6,-2.4,29.2,32],[2.4,7.6,29.2,32],[10.4,15.6,32.6,35.4],[-7,-6,26.5,27.5],[6,7,26.5,27.5],
-...[-17,-10,10,17].map(x=>[x-.4,x+.4,36.6,37.4]),[-8.8,-7.2,51.2,52.8,-3.5],[7.2,8.8,51.2,52.8,-3.5],[-16.5,-11.5,70.8,73.2,-3.5],[11.5,16.5,62.8,65.2,-3.5],
+const obs=[[-5.4,-3.8,-3.8,-2.2],[3.8,5.4,-3.8,-2.2],[-1.6,1.6,-10.5,-9.5],
+[-4.4,-2.8,83.2,84.8,-3.5],[2.8,4.4,83.2,84.8,-3.5],[-9.5,-8.5,83.2,84.8,-3.5],[8.5,9.5,83.2,84.8,-3.5],...[-15.5,-10.5,10.5,15.5].map(x=>[x-1.1,x+1.1,71.2,75.8,-3.5]),[6.8,11.2,56.9,59.1,-3.5],[-15.3,-9.5,61.6,62.4,-3.5],[11.3,12.7,27.3,28.7],[-12.7,-11.3,27.3,28.7],[8,12,-11.7,-4.3],[-12,-8.8,13.8,19.2],[-12,-9.5,3.8,12.5],[-7.6,-2.4,29.2,32],[2.4,7.6,29.2,32],[10.4,15.6,32.6,35.4],[-7,-6,26.5,27.5],[6,7,26.5,27.5],
+...[-17,-10,10,17].map(x=>[x-.4,x+.4,36.6,37.4]),
 ...guards.map(([x,z])=>[x-.6,x+.6,z-.6,z+.6]),...desks.map(([x,z,y])=>[x-1.3,x+1.3,z-.7,z+1.6,y||0])];
 for(let x=26;x<=38;x+=2)obs.push([x-.6,x+.5,2,11.3],[x-.6,x+.5,14.7,26]);
 const sat=v=>Math.max(0,Math.min(1,v));
 // [x0,x1,z0,z1,tinggi,tangga]
 const zones=[[-11.7,-9.8,4,13,(x,z)=>6*sat((13-z)/9),1],[-11.7,-9.8,-19.6,4.4,6],[-11.7,2.4,-19.6,-18,6],[-2.1,2.1,-21.2,-18.5,6],[-8.5,8.5,-33.4,-20.6,6],
-...areas.filter(a=>a[2]!==20.7).map(a=>[...a,0]),[-20,20,20.6,36.2,0],[-6.8,6.8,36,52.2,(x,z)=>-3.5*sat((z-36)/16)],[-24,24,52,84,-3.5],
+...areas.filter(a=>a[2]!==20.7).map(a=>[...a,0]),[-20,20,20.6,36.2,0],[-6.8,6.8,36,52.2,(x,z)=>-3.5*sat((z-36)/16)],[-24,24,52,84,-3.5],[-8.4,8.4,83.5,90.5,-3.5],[-30,30,90,100,-3.5],
 [20.5,23.5,10.7,15.3,0],[22.6,40,.6,27.4,0],[40,42.2,11,15,x=>sat((x-40)/2)],[42,47.3,.8,27.2,1]];
 const hOf=(a,x,z)=>typeof a[4]=='function'?a[4](x,z):a[4];
 function walk(x,z,y){for(const a of zones){if(!inside(x,z,a[0],a[1],a[2],a[3]))continue;const h=hOf(a,x,z);if(Math.abs(h-y)<.6&&(a[5]||!obs.some(o=>inside(x,z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-h)<1)))return h}
