@@ -108,8 +108,8 @@ box(.1,.1,6,gold,-9.65,2.9,8.7).rotation.x=Math.atan(.32/.55);
 // karakter
 const P=new T.Group();S.add(P);const B=new T.Group();P.add(B);const Hd=new T.Group();Hd.position.y=2.05;const fore=[];
 const shirt=0xaad5f5,dark=0x1e1e26,skin=0xb78264,hair=0x17161a,red=0xd6262c;
-const legs=[],arms=[];
-for(const s of [-1,1]){const l=new T.Group();l.position.set(s*.23,1.05,0);P.add(l);box(.42,.92,.46,dark,0,-.46,0,l);box(.46,.2,.62,0x08080a,0,-.95,.07,l);legs.push(l);
+const legs=[],arms=[],pantBases=[],swimShins=[];
+for(const s of [-1,1]){const l=new T.Group();l.position.set(s*.23,1.05,0);P.add(l);pantBases.push(box(.42,.92,.46,dark,0,-.46,0,l));const shin=box(.34,.48,.38,skin,0,-.69,0,l);shin.visible=false;swimShins.push(shin);box(.46,.2,.62,0x08080a,0,-.95,.07,l);legs.push(l);
 const a=new T.Group();a.position.set(s*.65,1.98,0);P.add(a);box(.34,.42,.4,shirt,0,-.14,0,a);const e=new T.Group();e.position.y=-.34;a.add(e);box(.33,.4,.39,shirt,0,-.19,0,e);box(.36,.1,.42,0x8cbce0,0,-.35,0,e);box(.28,.22,.32,skin,0,-.5,0,e);arms.push(a);fore.push(e)}
 box(.94,1,.52,shirt,0,1.55,0,P);box(.95,.1,.53,0x111114,0,1.09,0,P);
 for(const y of [1.3,1.5])box(.05,.05,.02,0xffffff,0,y,.27,P);
@@ -160,10 +160,11 @@ const lanyard=[];P.traverse(o=>{if(o.isMesh&&(o.material===mat(0xd6262c)||(o.pos
 const saku=[[-.25,1.72],[-.25,1.3],[.25,1.3]].map(([x,y])=>{const g=new T.Group();B.add(g);box(.28,.24,.03,0xa8956c,x,y,.275,g);box(.3,.07,.04,0x8f7d58,x,y+.13,.28,g);return g});
 const trunk=legs.map(l=>box(.45,.42,.49,0xf7f7f7,0,-.2,0,l));
 // [nama, baju, manset, kerah, celana]
-const kostum=[['Default',0xaad5f5,0x8cbce0,0xd5ecfc,0x1e1e26],['Batik',0xffffff,0x8a6a4a,0xc9a46a,0x1e1e26],['Jas',0x1f2a44,0x141c30,0xf2f2f2,0x1e1e26],['Safari',0xb8a77f,0x9c8a63,0xc6b690,0xa8956c],['Renang',0x17406b,0x0f2c4a,0x17406b,0x0f2c4a]];
-let ki=0;function pakai(step){ki=(ki+step+kostum.length)%kostum.length;const [n,a,c,d,pn]=kostum[ki],bt=n=='Batik';
-parts.forEach((m,i)=>{m.color.copy(col(i==0?a:i==1?c:i==3?(bt?0xffffff:a):d));m.map=bt&&(i==0||i==3)?batik:null;m.needsUpdate=true});cel.color.copy(col(pn));
-for(const o of lanyard)o.visible=n!='Safari'&&n!='Renang';for(const o of saku)o.visible=n=='Safari';for(const o of trunk)o.visible=n=='Renang';
+const kostum=[['Default',0xaad5f5,0x8cbce0,0xd5ecfc,0x1e1e26],['Safari',0xb8a77f,0x9c8a63,0xc6b690,0xa8956c],['Baju Renang',0xb78264,0xb78264,0xb78264,0x17406b]];
+let ki=0;function pakai(step){ki=(ki+step+kostum.length)%kostum.length;const [n,a,c,d,pn]=kostum[ki],swim=n=='Baju Renang';
+parts.forEach((m,i)=>{m.color.copy(col(swim?skin:i==0?a:i==1?c:d));m.map=null;m.needsUpdate=true});cel.color.copy(col(pn));
+pantBases.forEach(m=>{m.scale.y=swim?.5:1;m.position.y=swim?-.23:-.46});swimShins.forEach(m=>m.visible=swim);
+for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0x17406b))}
 document.getElementById('kn').textContent=n}
 pakai(0);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
