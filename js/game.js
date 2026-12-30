@@ -154,11 +154,12 @@ const blue=mat(0x91c9e8),black=mat(0x17191f),flesh=mat(0xb98268),darkHair=mat(0x
 const legs=[],arms=[],fore=[];
 for(const side of [-1,1]){
 const leg=new T.Group();leg.position.set(side*.23,1.05,0);g.add(leg);legs.push(leg);
-if(isFemale){const skirt=new T.Mesh(new T.CylinderGeometry(.24,.39,.58,12),black);skirt.position.set(-side*.23, -.03,0);skirt.castShadow=true;g.add(skirt);box(.13,.48,.14,flesh,side*.16,.48,0,g)}
+if(isFemale){box(.13,.48,.14,flesh,side*.16,.48,0,g)}
 else{box(.42,.92,.46,black,0,-.46,0,leg);box(.46,.2,.62,0x08080a,0,-.95,.07,leg)}
 const arm=new T.Group();arm.position.set(side*.65,1.98,0);g.add(arm);box(.34,.42,.4,blue,0,-.14,0,arm);
 const lower=new T.Group();lower.position.y=-.34;arm.add(lower);box(.33,.4,.39,blue,0,-.19,0,lower);box(.28,.22,.32,flesh,0,-.5,0,lower);arms.push(arm);fore.push(lower)
 }
+if(isFemale){const skirt=new T.Mesh(new T.CylinderGeometry(.24,.39,.58,12),black);skirt.position.set(0,.98,0);skirt.castShadow=true;g.add(skirt)}
 box(.94,1,.52,blue,0,1.55,0,g);
 box(.95,.1,.53,black,0,1.09,0,g);
 box(.24,.16,.4,blue,0,2.16,.015,g);
