@@ -23,6 +23,7 @@ function createConcert(){
   }
   function musician(x,z,jacket,hairColor,skinColor,seated=false){
     const g=group(stage,x,0,z);
+    g.userData.karakter=true; // dikunci oleh visual.js
     const body=group(g),head=group(body,0,2.68,0);
     const hands=[],limbs=[];
     for(const side of [-1,1]){

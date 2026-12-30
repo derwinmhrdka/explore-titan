@@ -38,4 +38,4 @@ Upload seluruh folder ke hosting statis (Netlify, GitHub Pages, dan sejenisnya),
 - Home pixel, wajah karakter baru, dan tombol pukul/tendang NPC
 
 ## Visual
-`js/visual.js`: normal map, three-point lighting, depth of field. Tombol debug: G (wireframe), F (DOF).
+`js/visual.js`: normal map, three-point lighting, depth of field. Tombol debug: G (wireframe), U (UV checker), F (DOF). Material karakter tidak diubah.
