@@ -17,3 +17,8 @@ Buka `index.html` di browser. Bisa tanpa internet.
 
 ## Main di HP
 Upload seluruh folder ke hosting statis (Netlify, GitHub Pages, dan sejenisnya), lalu buka link-nya.
+
+## Baru
+- Menu kostum (panah kiri/kanan) dan Play
+- Pintu kaca otomatis, lift ke lantai 11
+- Tangga ke ruang kerja lantai 2, Titan Theater, jalan turun melewati gate
