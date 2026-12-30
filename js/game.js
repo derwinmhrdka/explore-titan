@@ -124,9 +124,9 @@ box(.1,.1,6,gold,-9.65,2.9,8.7).rotation.x=Math.atan(.32/.55);
 // karakter
 const P=new T.Group();S.add(P);const B=new T.Group();P.add(B);const Hd=new T.Group();Hd.position.y=2.05;const fore=[];
 const shirt=0xaad5f5,dark=0x1e1e26,skin=0xb78264,hair=0x17161a,red=0xd6262c;
-const legs=[],arms=[],pantBases=[],swimShins=[],armSleeves=[],foreSleeves=[],armCuffs=[];
-for(const s of [-1,1]){const l=new T.Group();l.position.set(s*.23,1.05,0);P.add(l);pantBases.push(box(.42,.92,.46,dark,0,-.46,0,l));const shin=box(.34,.48,.38,skin,0,-.69,0,l);shin.visible=false;swimShins.push(shin);box(.46,.2,.62,0x08080a,0,-.95,.07,l);legs.push(l);
-const a=new T.Group();a.position.set(s*.65,1.98,0);P.add(a);armSleeves.push(box(.34,.42,.4,shirt,0,-.14,0,a));const e=new T.Group();e.position.y=-.34;a.add(e);foreSleeves.push(box(.33,.4,.39,shirt,0,-.19,0,e));armCuffs.push(box(.36,.1,.42,0x8cbce0,0,-.35,0,e));const hand=new T.Mesh(new T.BoxGeometry(.32,.26,.38),mat(skin));hand.position.set(0,-.51,.16);hand.castShadow=true;e.add(hand);arms.push(a);fore.push(e)}
+const legs=[],arms=[],pantBases=[],swimShins=[],armSleeves=[],foreSleeves=[],armCuffs=[],swimUpperArms=[],swimForearms=[],shoes=[];
+for(const s of [-1,1]){const l=new T.Group();l.position.set(s*.23,1.05,0);P.add(l);pantBases.push(box(.42,.92,.46,dark,0,-.46,0,l));const shin=box(.34,.48,.38,skin,0,-.69,0,l);shin.visible=false;swimShins.push(shin);shoes.push(box(.46,.2,.62,0x08080a,0,-.95,.07,l));legs.push(l);
+const a=new T.Group();a.position.set(s*.65,1.98,0);P.add(a);swimUpperArms.push(box(.34,.42,.4,skin,0,-.14,0,a));armSleeves.push(box(.34,.42,.4,shirt,0,-.14,0,a));const e=new T.Group();e.position.y=-.34;a.add(e);swimForearms.push(box(.33,.4,.39,skin,0,-.19,0,e));foreSleeves.push(box(.33,.4,.39,shirt,0,-.19,0,e));armCuffs.push(box(.36,.1,.42,0x8cbce0,0,-.35,0,e));const hand=new T.Mesh(new T.BoxGeometry(.32,.26,.38),mat(skin));hand.position.set(0,-.51,.16);hand.castShadow=true;e.add(hand);arms.push(a);fore.push(e)}
 const shirtParts=[];shirtParts.push(box(.94,1,.52,shirt,0,1.55,0,P),box(.95,.1,.53,0x111114,0,1.09,0,P));
 for(const y of [1.3,1.5])shirtParts.push(box(.05,.05,.02,0xffffff,0,y,.27,P));
 shirtParts.push(box(.26,.26,.02,0x93c2e8,.27,1.66,.265,P),box(.28,.06,.03,0xc8e6fb,.27,1.8,.27,P));
@@ -209,9 +209,11 @@ const trunk=legs.map(l=>box(.45,.42,.49,0xf7f7f7,0,-.2,0,l));
 // [nama, baju, manset, kerah, celana]
 const kostum=[['Default',0xaad5f5,0x8cbce0,0xd5ecfc,0x1e1e26],['Safari',0xb8a77f,0x9c8a63,0xc6b690,0xa8956c],['Baju Renang',0xb78264,0xb78264,0xb78264,0x17406b]];
 let ki=0;function pakai(step){ki=(ki+step+kostum.length)%kostum.length;const [n,a,c,d,pn]=kostum[ki],swim=n=='Baju Renang';
-parts.forEach((m,i)=>{m.color.copy(col(swim?skin:i==0?a:i==1?c:d));m.map=null;m.needsUpdate=true});cel.color.copy(col(pn));
+parts.forEach((m,i)=>{m.color.copy(col(swim?skin:i==0?a:i==1?c:d));m.map=null;m.needsUpdate=true});cel.color.copy(col(swim?0xe2d2ad:pn));
 shirtParts.forEach(m=>m.visible=!swim);bareTorso.visible=swim;chestHair.forEach(m=>m.visible=swim);navel.visible=swim;
 for(const list of [armSleeves,foreSleeves,armCuffs])list.forEach(m=>m.visible=!swim);
+for(const list of [swimUpperArms,swimForearms])list.forEach(m=>m.visible=swim);
+shoes.forEach(m=>m.visible=!swim);
 pantBases.forEach(m=>{m.scale.y=swim?.5:1;m.position.y=swim?-.23:-.46});swimShins.forEach(m=>m.visible=swim);
 for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0xe2d2ad))}
 document.getElementById('kn').textContent=n}
