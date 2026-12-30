@@ -17,3 +17,6 @@ body:not(.play) :is(#j,#m,.b){visibility:hidden}body.play #menu{display:none}
 body:not(.play) #cam{display:none}
 body.noui :is(#j,#m,.b,h1){visibility:hidden!important}
 body.noui #cam{opacity:0;transition:opacity .3s 1.2s}
+#bub{display:none;position:fixed;transform:translate(-50%,-100%);max-width:200px;padding:8px 12px;border-radius:14px;background:#fffdf6;color:#2b2416;border:2px solid #a8894a;font-size:14px;text-align:center;pointer-events:none;z-index:4}
+#bub b{display:block;color:#9e1b25}
+body.noui #bub{visibility:hidden}

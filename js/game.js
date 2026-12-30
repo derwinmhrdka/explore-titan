@@ -129,6 +129,7 @@ box(12.4,36,38,gm,-6.4,28,0,gedung);box(12.4,34,38,gm,6.4,27,0,gedung);box(.7,35
 for(let y=14;y<40;y+=2)box(3.4,.22,.9,0xf2f2f2,0,y,19.5,gedung);
 box(6,.4,4,0xf2f2f2,9,25,20,gedung);box(6,.4,4,0xf2f2f2,9,28.5,20,gedung);box(.4,3.5,4,0xf2f2f2,6.2,26.7,20,gedung);
 box(26,1.4,39,0xefe7d6,0,9.5,0,gedung);for(const x of [-12.4,12.4])box(.5,9,39,0xefe7d6,x,4.5,0,gedung);
+box(25,9,.2,0x2f4556,0,4.5,17.8,gedung);
 // lantai 11
 const carpet=new T.Mesh(new T.PlaneGeometry(24,28),new T.MeshStandardMaterial({color:col(0x6d7078),roughness:1,bumpMap:surf('stone',.14).h,bumpScale:.02}));carpet.rotation.x=-Math.PI/2;carpet.position.set(100,0,-8);carpet.receiveShadow=true;S.add(carpet);
 floorAt(100,12,6,12);
@@ -216,8 +217,8 @@ g.scale.setScalar(scale);npcs.push({g,legs,arms,fore,phase:Math.random()*6.28,ta
 return g}
 [[-8,-10,false,.35], [7,-10,true,-.6], [-8,8,true,.9], [8,9,false,2.1]].forEach(a=>makeNpc(...a));
 [[92,-12,false,.2,.88],[108,-12,true,-1.1,.88]].forEach(a=>makeNpc(...a));
-const guards=[[7.7,-5,-Math.PI/2],[-3.7,18.3,Math.PI],[3.7,18.3,Math.PI]];
-for(const [x,z,r] of guards){const g=makeNpc(x,z,false,r);npcs.pop();g.traverse(o=>{if(o.material===mat(0x91c9e8))o.material=mat(0x17191f)});box(1,.22,.96,0x0d0e12,0,3.34,0,g);box(.7,.08,.3,0x0d0e12,0,3.24,.55,g);text(g,'SECURITY',.7,.18,0,1.75,.28,'#ffffff')}
+const guardG=[];const guards=[[7.7,-5,-Math.PI/2],[-3.7,18.3,Math.PI],[3.7,18.3,Math.PI]];
+for(const [x,z,r] of guards){const g=makeNpc(x,z,false,r);npcs.pop();guardG.push(g);g.traverse(o=>{if(o.material===mat(0x91c9e8))o.material=mat(0x17191f)});box(1,.22,.96,0x0d0e12,0,3.34,0,g);box(.7,.08,.3,0x0d0e12,0,3.24,.55,g);text(g,'SECURITY',.7,.18,0,1.75,.28,'#ffffff')}
 // kontrol
 let yaw=0,pitch=.42,jh=0,vy=0,dance=false,dt0=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
 const j=document.getElementById('j'),k=document.getElementById('k'),u=document.getElementById('u'),db=document.getElementById('d');
@@ -277,6 +278,23 @@ document.getElementById('kn').textContent=n}
 pakai(0);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
 document.getElementById('play').onclick=()=>{playing=true;yaw=0;pitch=.42;document.body.classList.add('play')};
+// obrolan NPC
+const nama=['Taufiq','Ferdi','Danur','val','hamam','zul','hafi','Raihan','GReg','Rizky','mas Fajar','mas Yohan','mas Amru','brilly','iman','SEto','Jephta','Nanda','Dei','Akil','Tan','owi'].sort(()=>Math.random()-.5);
+const sapa=['Halo, Ival! Lagi jalan-jalan?','Sudah makan siang belum?','Coba mampir ke Rakuni, yuk.','Ruang kerja ada di lantai 11 ya.','Semangat kerjanya hari ini!','Titan Theater ada di ujung lorong kanan.'];
+const people=[...npcs.map(n=>n.g),...guardG];people.forEach((g,i)=>g.userData.nama=nama[i%nama.length]);
+const bub=document.createElement('div');bub.id='bub';const bn=document.createElement('b'),bt=document.createElement('span');bub.append(bn,bt);document.body.appendChild(bub);
+let talk=null,talkT=0,tap=null;const ray=new T.Raycaster(),ndc=new T.Vector2(),head=new T.Vector3();
+el.addEventListener('pointerdown',e=>tap={x:e.clientX,y:e.clientY});
+el.addEventListener('pointerup',e=>{if(!playing||!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)return;
+ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ndc,C);
+const hit=ray.intersectObjects(people.filter(g=>g.visible),true)[0];if(!hit)return;let g=hit.object;while(g&&!people.includes(g))g=g.parent;if(!g)return;
+talk=g;talkT=4;bn.textContent=g.userData.nama;bt.textContent=sapa[Math.floor(Math.random()*sapa.length)];
+g.rotation.y=Math.atan2(P.position.x-g.position.x,P.position.z-g.position.z);const n=npcs.find(n=>n.g===g);if(n){n.target=null;n.idle=4}});
+function bubble(dt){talkT-=dt;let on=talk&&talkT>0&&talk.visible;if(on){head.copy(talk.position);head.y+=3.6*talk.scale.y;head.project(C);on=head.z<1;bub.style.left=(head.x+1)/2*innerWidth+'px';bub.style.top=(1-head.y)/2*innerHeight+'px'}bub.style.display=on?'block':'none'}
+// objek dalam gedung disembunyikan saat dilihat dari luar
+const isDalam=({x,y,z})=>(x>-13&&x<13&&z>-36&&z<18)||(x>-24&&x<=-13&&z>-4&&z<4)||(x>=13&&x<50&&z>-1&&z<29&&y>-1)||x>80;
+const dalam=S.children.filter(o=>o!==P&&o!==sky&&o!==gedung&&o!==sun&&o!==sun.target&&!o.isLight&&isDalam(o.position));
+for(const o of dalam)o.userData.v=o.visible;
 let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15;
@@ -327,7 +345,8 @@ if(ride){ride.t+=dt;fx.style.opacity=Math.max(0,Math.min(1,ride.done?(1.9-ride.t
 if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,15.5);P.rotation.y=Math.PI;yaw=0}else{P.position.set(-19.4,0,-1);P.rotation.y=Math.PI/2;yaw=-Math.PI/2}}
 if(ride.t>2){ride=null;fx.style.opacity=0}}
 map();
-gedung.visible=playing&&P.position.z>20.6&&P.position.x>-31&&P.position.x<31;
+gedung.visible=playing&&P.position.z>20.6&&P.position.x>-31&&(P.position.x<21.5||P.position.y<-1);
 for(const g of walls)g.visible=(C.position.x-g.position.x)*Math.sin(g.rotation.y)+(C.position.z-g.position.z)*Math.cos(g.rotation.y)>0&&(P.position.x-g.position.x)*Math.sin(g.rotation.y)+(P.position.z-g.position.z)*Math.cos(g.rotation.y)>-.2;
-R.render(S,C);requestAnimationFrame(loop)}
+for(const o of dalam)if(gedung.visible)o.visible=false;else if(!walls.includes(o))o.visible=o.userData.v;
+bubble(dt);R.render(S,C);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
