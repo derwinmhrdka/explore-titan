@@ -133,15 +133,29 @@ const tag=new T.Sprite(new T.SpriteMaterial({map:canvasTex(512,80,g=>{g.fillStyl
 P.position.z=12;P.rotation.y=Math.PI;
 // NPC pengunjung dan staf
 const npcs=[];
-function makeNpc(x,z,isSkirt=false,rot=0,scale=1){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;g.scale.setScalar(scale);S.add(g);
+function makeNpc(x,z,isSkirt=false,rot=0,scale=1){
+const g=new T.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
 const blue=mat(0x91c9e8),black=mat(0x17191f),flesh=mat(0xb98268),darkHair=mat(0x30251f);
-box(.68,.76,.38,blue,0,1.72,0,g);box(.24,.16,.4,blue,0,2.16,.015,g);
-for(const side of [-1,1]){const a=new T.Group();a.position.set(side*.43,1.98,0);g.add(a);box(.2,.48,.24,blue,0,-.2,0,a);box(.16,.3,.18,flesh,0,-.56,0,a);a.rotation.z=side*.08}
-const neck=box(.18,.18,.18,flesh,0,2.18,0,g);const head=new T.Mesh(new T.SphereGeometry(.27,16,12),flesh);head.position.y=2.52;head.castShadow=true;g.add(head);
-const hairCap=new T.Mesh(new T.SphereGeometry(.28,14,10,0,Math.PI*2,0,Math.PI*.48),darkHair);hairCap.position.set(0,2.61,-.015);g.add(hairCap);
-if(isSkirt){const skirt=new T.Mesh(new T.CylinderGeometry(.24,.39,.58,12),black);skirt.position.y=1.02;skirt.castShadow=true;g.add(skirt);for(const side of [-1,1])box(.13,.48,.14,flesh,side*.16,.48,0,g)}else{box(.2,.62,.22,black,-.16,.75,0,g);box(.2,.62,.22,black,.16,.75,0,g)}
-npcs.push({g,phase:Math.random()*6.28});return g}
-[[-5,-9,false,.4], [4,-10,true,-.5], [-4,1,true,.8], [5,5,false,2.2], [0,16,false,3.1], [7,-1,true,-1.2], [-7,-2,false,.2]].forEach(a=>makeNpc(...a,.88));
+const legs=[],arms=[],fore=[];
+for(const side of [-1,1]){
+const leg=new T.Group();leg.position.set(side*.23,1.05,0);g.add(leg);legs.push(leg);
+if(isSkirt){const skirt=new T.Mesh(new T.CylinderGeometry(.24,.39,.58,12),black);skirt.position.set(-side*.23, -.03,0);skirt.castShadow=true;g.add(skirt);box(.13,.48,.14,flesh,side*.16,.48,0,g)}
+else{box(.42,.92,.46,black,0,-.46,0,leg);box(.46,.2,.62,0x08080a,0,-.95,.07,leg)}
+const arm=new T.Group();arm.position.set(side*.65,1.98,0);g.add(arm);box(.34,.42,.4,blue,0,-.14,0,arm);
+const lower=new T.Group();lower.position.y=-.34;arm.add(lower);box(.33,.4,.39,blue,0,-.19,0,lower);box(.28,.22,.32,flesh,0,-.5,0,lower);arms.push(arm);fore.push(lower)
+}
+box(.94,1,.52,blue,0,1.55,0,g);
+box(.95,.1,.53,black,0,1.09,0,g);
+box(.24,.16,.4,blue,0,2.16,.015,g);
+box(.18,.18,.18,flesh,0,2.18,0,g);
+const head=new T.Mesh(new T.BoxGeometry(.86,1,.8),flesh);head.position.set(0,2.6,0);head.castShadow=true;g.add(head);
+const hairCap=new T.Mesh(new T.SphereGeometry(.5,14,10,0,Math.PI*2,0,Math.PI*.48),darkHair);hairCap.position.set(0,3.08,-.015);g.add(hairCap);
+box(.96,.24,.92,darkHair,0,3.19,-.02,g);
+for(const side of [-1,1]){box(.08,.5,.66,darkHair,side*.46,2.88,-.08,g);box(.1,.24,.16,flesh,side*.48,2.52,0,g)}
+const shadow=new T.Mesh(new T.CircleGeometry(.65,24),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.14,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;g.add(shadow);
+npcs.push({g,legs,arms,fore,phase:Math.random()*6.28,target:null,walkTime:0,idle:0,speed:.8+Math.random()*.45});
+return g}
+[[-5,-9,false,.4], [4,-10,true,-.5], [-4,1,true,.8], [5,5,false,2.2], [0,16,false,3.1], [7,-1,true,-1.2], [-7,-2,false,.2]].forEach(a=>makeNpc(...a));
 [[94,8,true,1],[104,7,false,2.4],[108,-8,true,-1.4],[96,-13,false,.2]].forEach(a=>makeNpc(...a,.82));
 // kontrol
 let yaw=0,pitch=.42,jh=0,vy=0,dance=false,dt0=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
@@ -182,7 +196,7 @@ parts.forEach((m,i)=>{m.color.copy(col(swim?skin:i==0?a:i==1?c:d));m.map=null;m.
 shirtParts.forEach(m=>m.visible=!swim);bareTorso.visible=swim;chestHair.forEach(m=>m.visible=swim);navel.visible=swim;
 for(const list of [armSleeves,foreSleeves,armCuffs])list.forEach(m=>m.visible=!swim);
 pantBases.forEach(m=>{m.scale.y=swim?.5:1;m.position.y=swim?-.23:-.46});swimShins.forEach(m=>m.visible=swim);
-for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0x17406b))}
+for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0xe2d2ad))}
 document.getElementById('kn').textContent=n}
 pakai(0);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
@@ -196,7 +210,29 @@ vy-=20*dt;jh=Math.max(0,jh+vy*dt);if(!jh)vy=0;
 const w=Math.sin(t)*.65;legs[0].rotation.set(w,0,0);legs[1].rotation.set(-w,0,0);
 arms.forEach((a,i)=>{a.rotation.set(i?w:-w,0,0);fore[i].rotation.set(0,0,0)});B.position.set(0,jh,0);B.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
 if(jh>0)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
-for(const npc of npcs){npc.g.position.y=Math.sin(now*.0015+npc.phase)*.018;npc.g.rotation.y+=Math.sin(now*.00035+npc.phase)*dt*.035}
+for(const npc of npcs){
+const p=npc.g.position;
+if(!npc.target||npc.idle>0){
+npc.idle=Math.max(0,npc.idle-dt);
+if(!npc.idle){
+const area=areas.find(a=>inside(p.x,p.z,a[0],a[1],a[2],a[3]));
+if(area){for(let tries=0;tries<12;tries++){const tx=area[0]+1+Math.random()*Math.max(0,area[1]-area[0]-2),tz=area[2]+1+Math.random()*Math.max(0,area[3]-area[2]-2);if(free(tx,tz)){npc.target={x:tx,z:tz};break}}}
+if(!npc.target)npc.idle=1+Math.random()*2;
+}
+}
+let walking=false;
+if(npc.target){
+const dx=npc.target.x-p.x,dz=npc.target.z-p.z,dist=Math.hypot(dx,dz);
+if(dist<.22){npc.target=null;npc.idle=1+Math.random()*3}
+else{const step=Math.min(dist,npc.speed*dt),nx=p.x+dx/dist*step,nz=p.z+dz/dist*step;
+if(free(nx,nz)){p.x=nx;p.z=nz;walking=true;npc.g.rotation.y=turn(npc.g.rotation.y,Math.atan2(dx,dz),1-Math.exp(-7*dt))}
+else{npc.target=null;npc.idle=.5+Math.random()}
+}
+}
+if(walking){npc.walkTime+=dt*7;const swing=Math.sin(npc.walkTime)*.58;npc.legs[0].rotation.x=swing;npc.legs[1].rotation.x=-swing;npc.arms[0].rotation.x=-swing*.8;npc.arms[1].rotation.x=swing*.8}
+else{npc.legs.forEach(l=>l.rotation.x*=Math.exp(-8*dt));npc.arms.forEach(a=>a.rotation.x*=Math.exp(-8*dt))}
+p.y=Math.sin(now*.0015+npc.phase)*.012;
+}
 if(dance){dt0+=dt*2.6;const q=Math.sin(dt0),q2=Math.sin(dt0*2);
 arms.forEach((a,i)=>{const s=i?1:-1,up=(q*s+1)/2;a.rotation.set(-.35,0,s*(1+up*.55));fore[i].rotation.set(-.3,0,s*(.2+up*1.3+q2*.15))});
 B.position.set(q*.2,-.08-Math.abs(q2)*.07,0);B.rotation.set(0,q*.35,-q*.07);Hd.rotation.z=Math.sin(dt0+.9)*.22;
