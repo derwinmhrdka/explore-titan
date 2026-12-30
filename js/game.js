@@ -182,7 +182,7 @@ shirtParts.push(box(.26,.26,.02,0x93c2e8,.27,1.66,.265,P),box(.28,.06,.03,0xc8e6
 for(const s of [-1,1]){shirtParts.push(box(.07,.55,.02,red,s*.11,1.82,.285,P));shirtParts[shirtParts.length-1].rotation.z=s*.38;shirtParts.push(box(.24,.11,.05,0xd5ecfc,s*.17,2.04,.27,P));shirtParts[shirtParts.length-1].rotation.z=s*.35;shirtParts.push(box(.07,.07,.54,red,s*.22,2.08,0,P))}
 shirtParts.push(box(.22,.28,.03,0xffffff,0,1.45,.3,P),box(.14,.1,.01,0x9aa6b8,0,1.48,.32,P));
 const face=new T.TextureLoader().load(FACE);
-face.encoding=T.sRGBEncoding;const sk=mat(skin);box(.86,1,.8,[sk,sk,sk,sk,new T.MeshBasicMaterial({map:face,color:0xeeeeee,toneMapped:false}),sk],0,2.6,0,P);
+face.encoding=T.sRGBEncoding;const faceAmru=new T.TextureLoader().load("assets/king_amru_face.jpg"),faceRizky=new T.TextureLoader().load("assets/rizky_face.jpg");faceAmru.encoding=faceRizky.encoding=T.sRGBEncoding;const sk=mat(skin);const headMesh=box(.86,1,.8,[sk,sk,sk,sk,new T.MeshBasicMaterial({map:face,color:0xeeeeee,toneMapped:false}),sk],0,2.6,0,P);const glasses=new T.Group();P.add(glasses);const frame=0x24252a;for(const x of [-.2,.2]){box(.3,.045,.035,frame,x,2.72,.414,glasses);box(.045,.2,.035,frame,x-.13,2.62,.414,glasses);box(.045,.2,.035,frame,x+.13,2.62,.414,glasses);box(.3,.045,.035,frame,x,2.52,.414,glasses)}box(.1,.04,.035,frame,0,2.69,.416,glasses);glasses.visible=false;
 box(.98,.24,.92,hair,0,3.19,-.02,P);box(.96,.82,.14,hair,0,2.76,-.45,P);
 for(const s of [-1,1]){box(.08,.5,.66,hair,s*.46,2.88,-.08,P);box(.1,.24,.16,skin,s*.48,2.52,0,P)}
 for(const [x,y,w,h,r] of [[-.33,3.03,.3,.28,.25],[-.07,3.08,.34,.2,-.35],[.3,3.06,.36,.22,-.2]])box(w,h,.14,hair,x,y,.43,P).rotation.z=r;
@@ -190,7 +190,7 @@ for(const [x,z] of [[-.2,.15],[.18,-.1],[.05,.25]])box(.36,.16,.36,hair,x,3.34,z
 const scarf=new T.Group();B.add(scarf);box(1,.12,.6,0xc98a1e,0,1.12,0,scarf);for(const s of [-1,1])box(.2,.95,.05,0xc98a1e,s*.34,.66,.31,scarf).rotation.z=s*.12;
 for(const c of [...P.children])if(c!==B){if(c.position.y>2.15){c.position.y-=2.05;Hd.add(c)}else B.add(c)}B.add(Hd);scarf.visible=false;
 const sh=new T.Mesh(new T.CircleGeometry(.65,24),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;P.add(sh);
-const tag=new T.Sprite(new T.SpriteMaterial({map:canvasTex(512,80,g=>{g.fillStyle='#2b2416d9';g.fillRect(0,0,512,80);g.fillStyle='#fff';g.font='bold 40px system-ui';g.textAlign='center';g.fillText('Ival The Adventurer',256,54)})}));tag.scale.set(2.1,.33,1);tag.position.y=3.8;P.add(tag);
+const tagCanvas=document.createElement("canvas");tagCanvas.width=512;tagCanvas.height=80;const tagCtx=tagCanvas.getContext("2d");const tagTexture=new T.CanvasTexture(tagCanvas);tagTexture.encoding=T.sRGBEncoding;const tag=new T.Sprite(new T.SpriteMaterial({map:tagTexture,transparent:true}));tag.scale.set(2.1,.33,1);tag.position.y=3.8;P.add(tag);
 P.position.z=12;P.rotation.y=Math.PI;
 // NPC pengunjung dan staf
 const npcs=[];
@@ -264,9 +264,13 @@ mm.fillStyle='#ffe3a1';mm.font='bold 24px system-ui';mm.fillText(p.y>4?'Lt 2':p.
 const cam=document.createElement('button');cam.id='cam';cam.setAttribute('aria-label','Sembunyikan atau tampilkan UI');
 cam.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';document.body.appendChild(cam);
 cam.onclick=()=>{const off=document.body.classList.toggle('noui');tag.visible=!off;cam.blur()};
-// menu dan kostum
+// menu, identitas pemain, karakter, dan kostum
 let playing=false;
 const parts=[0xaad5f5,0x8cbce0,0xd5ecfc,0x93c2e8,0xc8e6fb].map(c=>{const src=mat(c),own=src.clone();P.traverse(o=>{if(o.material===src)o.material=own});return own});
+const playerName=document.getElementById("playerName");const characters=[{name:"Ival The Explorer",face,shirt:0xaad5f5,glasses:false,pose:0},{name:"King Amru All Rounder",face:faceAmru,shirt:0x168da5,glasses:false,pose:1},{name:"Rizky The Jomokers",face:faceRizky,shirt:0x8cbce0,glasses:true,pose:2}];let characterIndex=0;
+function updateTag(){const value=playerName.value.trim()||characters[characterIndex].name;tagCtx.clearRect(0,0,512,80);tagCtx.fillStyle="#2b2416d9";tagCtx.fillRect(0,0,512,80);tagCtx.fillStyle="#fff";tagCtx.font="bold 36px system-ui";tagCtx.textAlign="center";tagCtx.textBaseline="middle";let size=36;while(tagCtx.measureText(value).width>480&&size>20){size-=2;tagCtx.font="bold "+size+"px system-ui"}tagCtx.fillText(value,256,41);tagTexture.needsUpdate=true}
+function selectCharacter(step){characterIndex=(characterIndex+step+characters.length)%characters.length;const c=characters[characterIndex];headMesh.material[4].map=c.face;headMesh.material[4].needsUpdate=true;glasses.visible=c.glasses;document.getElementById("cn").textContent=c.name;if(ki===0)parts.forEach(m=>m.color.copy(col(c.shirt)));updateTag()}
+document.getElementById("cprev").onclick=()=>selectCharacter(-1);document.getElementById("cnext").onclick=()=>selectCharacter(1);playerName.addEventListener("input",updateTag);
 const batik=canvasTex(128,128,g=>{g.fillStyle='#5a2f17';g.fillRect(0,0,128,128);g.lineWidth=3;for(let x=0;x<=128;x+=32)for(let y=0;y<=128;y+=32){g.strokeStyle='#d9a441';g.beginPath();g.ellipse(x,y,14,7,.8,0,7);g.stroke();g.strokeStyle='#f3e3bd';g.beginPath();g.arc(x+16,y+16,5,0,7);g.stroke()}});
 const celana=mat(0x1e1e26),cel=celana.clone();P.traverse(o=>{if(o.material===celana)o.material=cel});
 const lanyard=[];P.traverse(o=>{if(o.isMesh&&(o.material===mat(0xd6262c)||(o.position.z>=.3&&o.position.y>1.3&&o.position.y<1.6)))lanyard.push(o)});
@@ -275,7 +279,7 @@ const trunk=legs.map(l=>box(.45,.42,.49,0xe2d2ad,0,-.2,0,l));
 // [nama, baju, manset, kerah, celana]
 const kostum=[['Default',0xaad5f5,0x8cbce0,0xd5ecfc,0x1e1e26],['Safari',0xb8a77f,0x9c8a63,0xc6b690,0xa8956c],['Baju Renang',0x17406b,0x0f2c4a,0x17406b,0x0f2c4a]];
 let ki=0;function pakai(step){ki=(ki+step+kostum.length)%kostum.length;const [n,a,c,d,pn]=kostum[ki],swim=n=='Baju Renang';
-parts.forEach((m,i)=>{m.color.copy(col(i==0?a:i==1?c:d));m.needsUpdate=true});cel.color.copy(col(pn));
+parts.forEach((m,i)=>{m.color.copy(col(ki===0?characters[characterIndex].shirt:i==0?a:i==1?c:d));m.needsUpdate=true});cel.color.copy(col(pn));
 for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0xe2d2ad))}
 shirtParts.forEach(o=>o.visible=!swim);bareTorso.visible=swim;chestHair.forEach(o=>o.visible=swim);navel.visible=swim;
 for(const o of armSleeves)o.visible=!swim;for(const o of foreSleeves)o.visible=!swim;for(const o of armCuffs)o.visible=!swim;
@@ -283,7 +287,7 @@ for(const o of swimUpperArms)o.visible=swim;for(const o of swimForearms)o.visibl
 for(const o of shoes)o.visible=!swim;
 pantBases.forEach(o=>o.material.color.copy(col(swim?skin:dark)));swimShins.forEach(o=>o.visible=swim);
 document.getElementById('kn').textContent=n}
-pakai(0);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
+pakai(0);selectCharacter(0);selectCharacter(-1);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
 document.getElementById('play').onclick=()=>{playing=true;yaw=0;pitch=.42;document.body.classList.add('play')};
 // obrolan NPC
@@ -335,6 +339,7 @@ if(walking){npc.walkTime+=dt*7;const swing=Math.sin(npc.walkTime)*.58;npc.legs[0
 else{npc.legs.forEach(l=>l.rotation.x*=Math.exp(-8*dt));npc.arms.forEach(a=>a.rotation.x*=Math.exp(-8*dt))}
 p.y=Math.sin(now*.0015+npc.phase)*.012;
 }
+if(!playing){const phase=now*.001,pose=characters[characterIndex].pose;if(pose===0){arms[1].rotation.z=-.42+Math.sin(phase*2)*.08;fore[1].rotation.z=-.18}else if(pose===1){arms[0].rotation.z=1.25;fore[0].rotation.z=.35+Math.sin(phase*2)*.12;B.rotation.z=Math.sin(phase*1.5)*.035}else{arms[0].rotation.z=1.25;arms[1].rotation.z=-1.25;fore[0].rotation.z=.25;fore[1].rotation.z=-.25;Hd.rotation.z=Math.sin(phase*1.8)*.06}}
 if(dance){dt0+=dt*2.6;const q=Math.sin(dt0),q2=Math.sin(dt0*2);
 arms.forEach((a,i)=>{const s=i?1:-1,up=(q*s+1)/2;a.rotation.set(-.35,0,s*(1+up*.55));fore[i].rotation.set(-.3,0,s*(.2+up*1.3+q2*.15))});
 B.position.set(q*.2,jh-.08-Math.abs(q2)*.07,0);B.rotation.set(0,q*.35,-q*.07);Hd.rotation.z=Math.sin(dt0+.9)*.22;
