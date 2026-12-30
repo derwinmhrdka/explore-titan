@@ -13,3 +13,10 @@ body:not(.play) :is(#j,#m,.b){visibility:hidden}body.play #menu{display:none}
 #f{display:none;margin-bottom:180px;font-size:24px;font-weight:900}
 #m{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));width:96px;height:96px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12cc;box-shadow:0 6px 18px #0005;pointer-events:none}
 #x{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+#cam{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12cc;color:#ffe3a1;padding:9px;z-index:6}
+body:not(.play) #cam{display:none}
+body.noui :is(#j,#m,.b,h1){visibility:hidden!important}
+body.noui #cam{opacity:0;transition:opacity .3s 1.2s}
+#bub{display:none;position:fixed;transform:translate(-50%,-100%);max-width:200px;padding:8px 12px;border-radius:14px;background:#fffdf6;color:#2b2416;border:2px solid #a8894a;font-size:14px;text-align:center;pointer-events:none;z-index:4}
+#bub b{display:block;color:#9e1b25}
+body.noui #bub{visibility:hidden}
