@@ -20,3 +20,5 @@ body.noui #cam{opacity:0;transition:opacity .3s 1.2s}
 #bub{display:none;position:fixed;transform:translate(-50%,-100%);max-width:200px;padding:8px 12px;border-radius:14px;background:#fffdf6;color:#2b2416;border:2px solid #a8894a;font-size:14px;text-align:center;pointer-events:none;z-index:4}
 #bub b{display:block;color:#9e1b25}
 body.noui #bub{visibility:hidden}
+
+#menu{z-index:10;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px));overflow:auto;box-sizing:border-box}#cs,#ks{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:clamp(15px,4vw,19px)}#cs b,#ks b{flex:1;min-width:0;text-align:center}#cs button,#ks button{flex:0 0 48px;padding:10px}#playerName{box-sizing:border-box;width:100%;margin:7px 0 10px;padding:12px 14px;border:1px solid #e7c77a88;border-radius:12px;background:#fff;color:#2b2416;font:600 16px system-ui;outline:none;touch-action:manipulation}#playerName:focus{border-color:#f3d992;box-shadow:0 0 0 2px #f3d99255}.menu-label{display:block;margin-top:4px}
