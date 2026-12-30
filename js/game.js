@@ -1,16 +1,16 @@
-const T=THREE,R=new T.WebGLRenderer({antialias:true});let pr=Math.min(devicePixelRatio,1.5);R.setPixelRatio(pr);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const T=THREE,R=new T.WebGLRenderer({antialias:true});let pr=Math.min(devicePixelRatio,1.5);R.setPixelRatio(pr);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.78;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 const S=new T.Scene();const col=c=>new T.Color(c).convertSRGBToLinear();S.fog=new T.FogExp2(col(0xe8d9c0),.012);
 const sunDir=new T.Vector3(6,14,9).normalize();
 const sky=new T.Mesh(new T.SphereGeometry(90,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{s:{value:sunDir}},
 vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:'uniform vec3 s;varying vec3 v;void main(){vec3 n=normalize(v);vec3 c=mix(vec3(.82,.69,.5),vec3(.18,.38,.72),pow(max(n.y,0.),.5));float d=max(dot(n,s),0.);c+=vec3(1.,.85,.55)*(pow(d,600.)*6.+pow(d,12.)*.35);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'}));S.add(sky);
 // environment map untuk pantulan
-{const e=new T.Scene();e.add(sky.clone());const pm=new T.PMREMGenerator(R);for(let i=0;i<6;i++){const m=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:new T.Color(3,2.5,1.8),side:T.DoubleSide}));const a=i*1.047;m.position.set(Math.sin(a)*30,9,Math.cos(a)*30);m.lookAt(0,0,0);e.add(m)}S.environment=pm.fromScene(e,.03).texture;pm.dispose()}
+{const e=new T.Scene();e.add(sky.clone());const pm=new T.PMREMGenerator(R);for(let i=0;i<6;i++){const m=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:new T.Color(1.15,.95,.72),side:T.DoubleSide}));const a=i*1.047;m.position.set(Math.sin(a)*30,9,Math.cos(a)*30);m.lookAt(0,0,0);e.add(m)}S.environment=pm.fromScene(e,.03).texture;pm.dispose()}
 const C=new T.PerspectiveCamera(60,1,.1,200);
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
-S.add(new T.HemisphereLight(col(0xdce9ff),col(0x76604b),.72));S.add(new T.AmbientLight(col(0xffffff),.22));const sun=new T.DirectionalLight(col(0xffe6bd),2.0);sun.castShadow=true;
+S.add(new T.HemisphereLight(col(0xdce9ff),col(0x76604b),.48));S.add(new T.AmbientLight(col(0xffffff),.12));const sun=new T.DirectionalLight(col(0xffe6bd),1.15);sun.castShadow=true;
 const ss=innerWidth>900?2048:1024;sun.shadow.mapSize.set(ss,ss);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:45});sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;S.add(sun,sun.target);
-for(const [x,y,z,power,color] of [[-5,7,-5,34,0xffdfb0],[5,7,5,30,0xffe8c9],[0,7,-16,26,0xffdca0],[100,7,-8,38,0xe0edff]]){const light=new T.PointLight(color,power,20,2);light.position.set(x,y,z);S.add(light)}
+for(const [x,y,z,power,color] of [[-5,7,-5,9,0xffdfb0],[5,7,5,8,0xffe8c9],[0,7,-16,7,0xffdca0],[100,7,-8,10,0xe0edff]]){const light=new T.PointLight(color,power,20,2);light.position.set(x,y,z);S.add(light)}
 // tekstur PBR prosedural
 function noise(kind,base,v){return canvasTex(256,256,g=>{g.fillStyle=base;g.fillRect(0,0,256,256);
 for(let i=0;i<5000;i++){const r=i<60?8+Math.random()*24:1+Math.random()*2;g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,255,255'},${Math.random()*(i<60?v/3:v)})`;g.beginPath();g.arc(Math.random()*256,Math.random()*256,r,0,7);g.fill()}
@@ -20,7 +20,7 @@ function surf(k,v){if(!grain[k]){const h=noise(k,'#c8c8c8',v),r=noise(k,'#e0e0e0
 const mats={};
 function mat(c){if(mats[c])return mats[c];
 const wood=c==0x8a5a36||c==0xd8c49a||c==0x7a5a3a||c==0x5b3a22,metal=c==0xc2a25a||c==0xb9bec4||c==0x555a60||c==0x777f86,stone=c==0xefe7d6||c==0xf9f4e8||c==0xe6dcc6||c==0xf7f2e6,leaf=c==0x5f9a5a||c==0xa7b59a,fabric=[0xaad5f5,0x8cbce0,0xd5ecfc,0x93c2e8,0xc8e6fb,0xb8a77f,0x9c8a63,0xc6b690].includes(c);
-const o={color:col(c),roughness:metal?.28:wood?.55:stone?.8:.7,metalness:metal?.85:0};
+const o={color:col(c),roughness:metal?.28:wood?.55:stone?.8:.7,metalness:metal?.85:0,envMapIntensity:.28};
 if(wood||stone||leaf||fabric){const t=surf(wood?'wood':leaf?'leaf':fabric?'fabric':'stone',leaf?.3:fabric?.045:.14);o.map=albedo(wood?'wood':leaf?'leaf':fabric?'fabric':'stone');o.roughnessMap=t.r;o.bumpMap=t.h;o.bumpScale=wood?.02:fabric?.004:.012;o.roughness=wood?.7:fabric?.88:.95}
 const m=new T.MeshStandardMaterial(o);m.userData.tile=wood||stone||leaf;return mats[c]=m}
 const alb={};function albedo(k){if(!alb[k]){const t=noise(k,'#f2f2f2',k=='leaf'?.3:.07);t.wrapS=t.wrapT=T.RepeatWrapping;alb[k]=t}return alb[k]}
