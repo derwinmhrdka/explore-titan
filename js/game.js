@@ -277,7 +277,7 @@ const kostum=[['Default',0xaad5f5,0x8cbce0,0xd5ecfc,0x1e1e26],['Safari',0xb8a77f
 let ki=0;function pakai(step){ki=(ki+step+kostum.length)%kostum.length;const [n,a,c,d,pn]=kostum[ki],swim=n=='Baju Renang';
 parts.forEach((m,i)=>{m.color.copy(col(i==0?a:i==1?c:d));m.needsUpdate=true});cel.color.copy(col(pn));
 for(const o of lanyard)o.visible=!swim&&n!='Safari';for(const o of saku)o.visible=n=='Safari';for(const o of trunk){o.visible=swim;if(swim)o.material.color.copy(col(0xe2d2ad))}
-bareTorso.visible=swim;chestHair.forEach(o=>o.visible=swim);navel.visible=swim;
+shirtParts.forEach(o=>o.visible=!swim);bareTorso.visible=swim;chestHair.forEach(o=>o.visible=swim);navel.visible=swim;
 for(const o of armSleeves)o.visible=!swim;for(const o of foreSleeves)o.visible=!swim;for(const o of armCuffs)o.visible=!swim;
 for(const o of swimUpperArms)o.visible=swim;for(const o of swimForearms)o.visible=swim;
 for(const o of shoes)o.visible=!swim;
