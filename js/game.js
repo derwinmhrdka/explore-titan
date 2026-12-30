@@ -86,8 +86,6 @@ for(const x of [-18,-13,-8,8,13,18]){box(.14,.02,5,0xf2c318,x,Y+.04,73.5)}box(36
 for(const [x,z] of [[-15,62],[-12.4,62],[-9.8,62]]){box(.14,10,.14,0xf2f2f2,x,Y+5,z)}box(1.8,.55,.05,0xd6262c,-14.1,Y+9.6,62);box(1.8,.55,.05,0xffffff,-14.1,Y+9.05,62);
 // menara kaca biru dan gedung parkir
 const kaca=canvasTex(256,512,g=>{const gr=g.createRadialGradient(80,120,20,128,256,420);gr.addColorStop(0,'#bfe3fb');gr.addColorStop(1,'#2f6fae');g.fillStyle=gr;g.fillRect(0,0,256,512);g.fillStyle='#e8f1f7';for(let x=0;x<256;x+=18)g.fillRect(x,0,2,512);for(let y=0;y<512;y+=24)g.fillRect(0,y,256,3)});
-const km=new T.MeshStandardMaterial({map:kaca,roughness:.15,metalness:.4});
-box(10,40,16,km,-35,Y+24,64);box(9.6,39,8,km,-35.4,Y+23.5,52);box(.6,30,1,0xf2f2f2,-29.8,Y+22,56.5);for(let y=8;y<34;y+=2)box(1.2,.25,3,0xf2f2f2,-29.6,Y+y,56.5);box(3,2.2,6,0xf2f2f2,-29,Y+24,62);box(9,4,22,0xb9b2a4,-35,Y+2,60);
 for(let y=0;y<9;y++)box(8,.7,18,0xf2f2f2,33,Y+1+y*1.7,62);
 // gate Titan Center
 for(const x of [-9,9])box(1,5.6,1.4,0xb9bec4,x,Y+2.8,84);box(21,.6,3.6,0xd9dcdf,0,Y+5.9,84);
@@ -123,6 +121,14 @@ box(.1,.1,6,warm,8.72,.12,-8);box(.12,1.1,1.8,0x17191f,9.2,2.05,-7);const wc=new
 for(const z of [-16,-11,9,15]){box(.08,1.3,2,0x2a241a,-11.75,2.8,z);box(.1,1.1,1.8,[0xd98a3a,0x2f6fae,0x5f9a5a,0x8d1c22][(z+16)%4],-11.72,2.8,z)}
 for(const y of [3.9,6.4]){box(.7,.25,28,0xf9f4e8,11.5,y,-5);box(.08,.9,28,glass,11.15,y+.55,-5);box(.12,.08,28,0xc2a25a,11.15,y+1.05,-5);box(.06,.06,28,warm,11.2,y-.16,-5)}
 for(let x=-9;x<=9;x+=4.5)for(let z=-16;z<=16;z+=8){const q=new T.Sprite(glowM);q.position.set(x,8.8,z);q.scale.set(.7,.7,1);S.add(q)}
+// gedung Titan Center dari luar
+const gedung=new T.Group();gedung.visible=false;S.add(gedung);
+const kc=kaca.clone();kc.needsUpdate=true;kc.wrapS=kc.wrapT=T.RepeatWrapping;kc.repeat.set(2,2);
+const gm=new T.MeshStandardMaterial({map:kc,roughness:.12,metalness:.45,envMapIntensity:1.2});
+box(12.4,36,38,gm,-6.4,28,0,gedung);box(12.4,34,38,gm,6.4,27,0,gedung);box(.7,35,.5,0xf2f2f2,0,27.5,19.2,gedung);
+for(let y=14;y<40;y+=2)box(3.4,.22,.9,0xf2f2f2,0,y,19.5,gedung);
+box(6,.4,4,0xf2f2f2,9,25,20,gedung);box(6,.4,4,0xf2f2f2,9,28.5,20,gedung);box(.4,3.5,4,0xf2f2f2,6.2,26.7,20,gedung);
+box(26,1.4,39,0xefe7d6,0,9.5,0,gedung);for(const x of [-12.4,12.4])box(.5,9,39,0xefe7d6,x,4.5,0,gedung);
 // lantai 11
 const carpet=new T.Mesh(new T.PlaneGeometry(24,28),new T.MeshStandardMaterial({color:col(0x6d7078),roughness:1,bumpMap:surf('stone',.14).h,bumpScale:.02}));carpet.rotation.x=-Math.PI/2;carpet.position.set(100,0,-8);carpet.receiveShadow=true;S.add(carpet);
 floorAt(100,12,6,12);
@@ -220,9 +226,9 @@ j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);stick(e)};j.onpointermove=e
 j.onlostpointercapture=()=>{jx=jy=0;k.style.transform=''};
 const el=R.domElement;
 el.onpointerdown=e=>{if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)}};
-el.onpointermove=e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;pitch=Math.max(.05,Math.min(1,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}};
+el.onpointermove=e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;pitch=Math.max(-.25,Math.min(1,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}};
 el.onlostpointercapture=()=>drag=null;
-const jump=()=>{if(jh===0){vy=7;setDance(false)}},setDance=o=>{dance=o;dt0=0;scarf.visible=o;db.classList.toggle('on',o)};
+const jump=()=>{if(vy===0){vy=9.5;setDance(false)}},setDance=o=>{dance=o;dt0=0;scarf.visible=o;db.classList.toggle('on',o)};
 u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};db.onclick=()=>setDance(!dance);
 addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')jump()});addEventListener('keyup',e=>keys[e.key]=0);addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
@@ -231,15 +237,17 @@ const areas=[[-11.3,11.3,-19.3,19.3],[-21.3,-10,-2.3,2.3],[10,21.3,10.7,15.3],[-
 const obs=[[-5.4,-3.8,-3.8,-2.2],[3.8,5.4,-3.8,-2.2],[-1.6,1.6,-10.5,-9.5],
 [-4.4,-2.8,83.2,84.8,-3.5],[2.8,4.4,83.2,84.8,-3.5],[-9.5,-8.5,83.2,84.8,-3.5],[8.5,9.5,83.2,84.8,-3.5],...[-15.5,-10.5,10.5,15.5].map(x=>[x-1.1,x+1.1,71.2,75.8,-3.5]),[6.8,11.2,56.9,59.1,-3.5],[-15.3,-9.5,61.6,62.4,-3.5],[11.3,12.7,27.3,28.7],[-12.7,-11.3,27.3,28.7],[8,12,-11.7,-4.3],[-12,-8.8,13.8,19.2],[-12,-9.5,3.8,12.5],[-7.6,-2.4,29.2,32],[2.4,7.6,29.2,32],[10.4,15.6,32.6,35.4],[-7,-6,26.5,27.5],[6,7,26.5,27.5],
 ...[-17,-10,10,17].map(x=>[x-.4,x+.4,36.6,37.4]),
-...guards.map(([x,z])=>[x-.6,x+.6,z-.6,z+.6]),...desks.map(([x,z,y])=>[x-1.3,x+1.3,z-.7,z+1.6,y||0])];
-for(let x=26;x<=38;x+=2)obs.push([x-.6,x+.5,2,11.3],[x-.6,x+.5,14.7,26]);
+...guards.map(([x,z])=>[x-.6,x+.6,z-.6,z+.6]),...desks.map(([x,z,y])=>[x-1.3,x+1.3,z-.7,z+1.6,y||0,1.15])];
+for(let x=26;x<=38;x+=2)obs.push([x-.6,x+.5,2,11.3,0,1.5],[x-.6,x+.5,14.7,26,0,1.5]);
+// tinggi objek yang bisa dinaiki [x awal, z awal, tinggi]
+for(const [x,z,t] of [[8,-11.7,1.45],[-1.6,-10.5,.8],[-12,13.8,1.35],[-7.6,29.2,2],[2.4,29.2,2],[10.4,32.6,2],[-16.6,71.2,2],[-11.6,71.2,2],[9.4,71.2,2],[14.4,71.2,2],[6.8,56.9,2]])for(const o of obs)if(Math.abs(o[0]-x)<.01&&Math.abs(o[2]-z)<.01)o[5]=t;
 const sat=v=>Math.max(0,Math.min(1,v));
 // [x0,x1,z0,z1,tinggi,tangga]
 const zones=[[-11.7,-9.8,4,13,(x,z)=>6*sat((13-z)/9),1],[-11.7,-9.8,-19.6,4.4,6],[-11.7,2.4,-19.6,-18,6],[-2.1,2.1,-21.2,-18.5,6],[-8.5,8.5,-33.4,-20.6,6],
 ...areas.filter(a=>a[2]!==20.7).map(a=>[...a,0]),[-20,20,20.6,36.2,0],[-6.8,6.8,36,52.2,(x,z)=>-3.5*sat((z-36)/16)],[-24,24,52,84,-3.5],[-8.4,8.4,83.5,90.5,-3.5],[-30,30,90,100,-3.5],
 [20.5,23.5,10.7,15.3,0],[22.6,40,.6,27.4,0],[40,42.2,11,15,x=>sat((x-40)/2)],[42,47.3,.8,27.2,1]];
 const hOf=(a,x,z)=>typeof a[4]=='function'?a[4](x,z):a[4];
-function walk(x,z,y){for(const a of zones){if(!inside(x,z,a[0],a[1],a[2],a[3]))continue;const h=hOf(a,x,z);if(Math.abs(h-y)<.6&&(a[5]||!obs.some(o=>inside(x,z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-h)<1)))return h}
+function walk(x,z,y,j=0){for(const a of zones){if(!inside(x,z,a[0],a[1],a[2],a[3]))continue;const h=hOf(a,x,z);if(Math.abs(h-y)<.6&&(a[5]||!obs.some(o=>inside(x,z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-h)<1&&!(o[5]&&j>=o[5]-.3))))return h}
 return y==0&&doors.some(d=>d.o>.7&&inside(x,z,d.x-2.2,d.x+2.2,d.z-.9,d.z+.9))?0:null}
 const free=(x,z)=>walk(x,z,0)===0;
 const fb=document.getElementById('f'),fx=document.getElementById('x'),mm=document.getElementById('m').getContext('2d');let near=null,ride=null;
@@ -248,6 +256,10 @@ function map(){const p=P.position,k=7,X=x=>132+(x-p.x)*k,Z=z=>132+(z-p.z)*k;mm.c
 const r=(a,c)=>{mm.fillStyle=c;mm.fillRect(X(a[0]),Z(a[2]),(a[1]-a[0])*k,(a[3]-a[2])*k)};zones.forEach(a=>{if(Math.abs(hOf(a,(a[0]+a[1])/2,(a[2]+a[3])/2)-p.y)<3.6)r(a,'#e9e1d0')});obs.forEach(o=>{if(Math.abs((o[4]||0)-p.y)<2)r(o,'#9b8a68')});doors.forEach(d=>r([d.x-2.6,d.x+2.6,d.z-.4,d.z+.4],'#4fb4d8'));lifts.forEach(l=>r([l.x-1,l.x+1,l.z-.5,l.z+.5],'#e0a020'));
 mm.save();mm.translate(132,132);mm.rotate(Math.PI-P.rotation.y);mm.beginPath();mm.moveTo(0,-17);mm.lineTo(12,13);mm.lineTo(-12,13);mm.closePath();mm.fillStyle='#d6262c';mm.fill();mm.lineWidth=3;mm.strokeStyle='#fff';mm.stroke();mm.restore();
 mm.fillStyle='#ffe3a1';mm.font='bold 24px system-ui';mm.fillText(p.y>4?'Lt 2':p.x>50?'Lt 11':p.x>22&&p.z<29?'Theater':p.z>20?'Luar':'Lobi',12,250)}
+// tombol kamera: sembunyikan UI
+const cam=document.createElement('button');cam.id='cam';cam.setAttribute('aria-label','Sembunyikan atau tampilkan UI');
+cam.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';document.body.appendChild(cam);
+cam.onclick=()=>{const off=document.body.classList.toggle('noui');tag.visible=!off;cam.blur()};
 // menu dan kostum
 let playing=false;
 const parts=[0xaad5f5,0x8cbce0,0xd5ecfc,0x93c2e8,0xc8e6fb].map(c=>{const src=mat(c),own=src.clone();P.traverse(o=>{if(o.material===src)o.material=own});return own});
@@ -269,11 +281,11 @@ let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15;
 if(ride||!playing){x=y=0}if(move&&!ride&&playing){if(dance)setDance(false);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
-let h=walk(nx,P.position.z,P.position.y);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
-vy-=20*dt;jh=Math.max(0,jh+vy*dt);if(!jh)vy=0;
+let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
+vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 const w=Math.sin(t)*.65;legs[0].rotation.set(w,0,0);legs[1].rotation.set(-w,0,0);
 arms.forEach((a,i)=>{a.rotation.set(i?w:-w,0,0);fore[i].rotation.set(0,0,0)});B.position.set(0,jh,0);B.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
-if(jh>0)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
+if(jh>sup+.05)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
 for(const npc of npcs){
 const p=npc.g.position;
 if(!npc.target||npc.idle>0){
@@ -299,9 +311,9 @@ p.y=Math.sin(now*.0015+npc.phase)*.012;
 }
 if(dance){dt0+=dt*2.6;const q=Math.sin(dt0),q2=Math.sin(dt0*2);
 arms.forEach((a,i)=>{const s=i?1:-1,up=(q*s+1)/2;a.rotation.set(-.35,0,s*(1+up*.55));fore[i].rotation.set(-.3,0,s*(.2+up*1.3+q2*.15))});
-B.position.set(q*.2,-.08-Math.abs(q2)*.07,0);B.rotation.set(0,q*.35,-q*.07);Hd.rotation.z=Math.sin(dt0+.9)*.22;
+B.position.set(q*.2,jh-.08-Math.abs(q2)*.07,0);B.rotation.set(0,q*.35,-q*.07);Hd.rotation.z=Math.sin(dt0+.9)*.22;
 legs[0].rotation.set(q>0?-q*.35:0,0,-.1);legs[1].rotation.set(q<0?q*.35:0,0,.1)}
-sh.scale.setScalar(1-jh*.2);tag.position.y=3.8+jh;
+sh.position.y=sup+.02;sh.scale.setScalar(Math.max(.5,1-(jh-sup)*.2));tag.position.y=3.8+jh;
 const d=6.5*Math.cos(pitch);C.position.set(P.position.x+Math.sin(yaw)*d,P.position.y+2.2+6.5*Math.sin(pitch),P.position.z+Math.cos(yaw)*d);
 C.lookAt(P.position.x,P.position.y+2.1+jh*.3,P.position.z);
 if(!playing){const a=P.rotation.y;C.position.set(P.position.x+Math.sin(a)*7,2.8,P.position.z+Math.cos(a)*7);C.lookAt(P.position.x,.9,P.position.z)}
@@ -315,6 +327,7 @@ if(ride){ride.t+=dt;fx.style.opacity=Math.max(0,Math.min(1,ride.done?(1.9-ride.t
 if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,15.5);P.rotation.y=Math.PI;yaw=0}else{P.position.set(-19.4,0,-1);P.rotation.y=Math.PI/2;yaw=-Math.PI/2}}
 if(ride.t>2){ride=null;fx.style.opacity=0}}
 map();
+gedung.visible=playing&&P.position.z>20.6&&P.position.x>-31&&P.position.x<31;
 for(const g of walls)g.visible=(C.position.x-g.position.x)*Math.sin(g.rotation.y)+(C.position.z-g.position.z)*Math.cos(g.rotation.y)>0&&(P.position.x-g.position.x)*Math.sin(g.rotation.y)+(P.position.z-g.position.z)*Math.cos(g.rotation.y)>-.2;
 R.render(S,C);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
