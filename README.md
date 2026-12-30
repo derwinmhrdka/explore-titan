@@ -36,3 +36,6 @@ Upload seluruh folder ke hosting statis (Netlify, GitHub Pages, dan sejenisnya),
 - Pintu kaca otomatis, lift ke lantai 11
 - Tangga ke ruang kerja lantai 2, Titan Theater, jalan turun melewati gate
 - Home pixel, wajah karakter baru, dan tombol pukul/tendang NPC
+
+## Visual
+`js/visual.js`: normal map, three-point lighting, depth of field. Tombol debug: G (wireframe), F (DOF).
