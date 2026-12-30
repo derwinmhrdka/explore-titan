@@ -85,7 +85,7 @@ roadStrip([[-2.2,-3.2,52],[0,-3.5,56],[0,-3.5,61]],7,-3.2,-3.5);
 box(46,.12,13,0x34373b,0,-3.58,68);
 for(let x=-21;x<=21;x+=6)box(3,.025,.18,0xf4e6bd,x,-3.49,68);
 for(const x of [-5,5]){box(.55,4,.55,0x777f86,x,-1.5,53);box(.7,.22,.7,gold,x,.65,53)}
-box(11,.35,.65,0x555a60,0,-.15,53);
+box(11,.22,.65,0x555a60,0,-1.15,53);
 for(let x=-4;x<=4;x+=2)box(.12,.22,.12,0xfff1c4,x,-.12,53);
 for(const x of [-12,12]){box(.5,1.8,.5,0x7a5a3a,x,-2.6,46);box(2.2,1.7,2.2,0x5f9a5a,x,-1.55,46)}
 
@@ -126,7 +126,7 @@ const P=new T.Group();S.add(P);const B=new T.Group();P.add(B);const Hd=new T.Gro
 const shirt=0xaad5f5,dark=0x1e1e26,skin=0xb78264,hair=0x17161a,red=0xd6262c;
 const legs=[],arms=[],pantBases=[],swimShins=[],armSleeves=[],foreSleeves=[],armCuffs=[];
 for(const s of [-1,1]){const l=new T.Group();l.position.set(s*.23,1.05,0);P.add(l);pantBases.push(box(.42,.92,.46,dark,0,-.46,0,l));const shin=box(.34,.48,.38,skin,0,-.69,0,l);shin.visible=false;swimShins.push(shin);box(.46,.2,.62,0x08080a,0,-.95,.07,l);legs.push(l);
-const a=new T.Group();a.position.set(s*.65,1.98,0);P.add(a);armSleeves.push(box(.34,.42,.4,shirt,0,-.14,0,a));const e=new T.Group();e.position.y=-.34;a.add(e);foreSleeves.push(box(.33,.4,.39,shirt,0,-.19,0,e));armCuffs.push(box(.36,.1,.42,0x8cbce0,0,-.35,0,e));const hand=new T.Mesh(new T.BoxGeometry(.3,.26,.34),mat(skin));hand.position.set(0,-.5,.015);hand.castShadow=true;e.add(hand);arms.push(a);fore.push(e)}
+const a=new T.Group();a.position.set(s*.65,1.98,0);P.add(a);armSleeves.push(box(.34,.42,.4,shirt,0,-.14,0,a));const e=new T.Group();e.position.y=-.34;a.add(e);foreSleeves.push(box(.33,.4,.39,shirt,0,-.19,0,e));armCuffs.push(box(.36,.1,.42,0x8cbce0,0,-.35,0,e));const hand=new T.Mesh(new T.BoxGeometry(.32,.26,.38),mat(skin));hand.position.set(0,-.51,.16);hand.castShadow=true;e.add(hand);arms.push(a);fore.push(e)}
 const shirtParts=[];shirtParts.push(box(.94,1,.52,shirt,0,1.55,0,P),box(.95,.1,.53,0x111114,0,1.09,0,P));
 for(const y of [1.3,1.5])shirtParts.push(box(.05,.05,.02,0xffffff,0,y,.27,P));
 shirtParts.push(box(.26,.26,.02,0x93c2e8,.27,1.66,.265,P),box(.28,.06,.03,0xc8e6fb,.27,1.8,.27,P));
