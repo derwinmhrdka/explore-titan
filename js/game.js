@@ -287,7 +287,7 @@ for(const o of swimUpperArms)o.visible=swim;for(const o of swimForearms)o.visibl
 for(const o of shoes)o.visible=!swim;
 pantBases.forEach(o=>o.material.color.copy(col(swim?skin:dark)));swimShins.forEach(o=>o.visible=swim);
 document.getElementById('kn').textContent=n}
-pakai(0);selectCharacter(0);selectCharacter(-1);document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
+pakai(0);updateTag();document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
 document.getElementById('play').onclick=()=>{playing=true;yaw=0;pitch=.42;document.body.classList.add('play')};
 // obrolan NPC
