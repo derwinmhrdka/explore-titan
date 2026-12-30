@@ -7,7 +7,8 @@ fragmentShader:'uniform vec3 s;varying vec3 v;void main(){vec3 n=normalize(v);ve
 // environment map untuk pantulan
 {const e=new T.Scene();e.add(sky.clone());const pm=new T.PMREMGenerator(R);for(let i=0;i<6;i++){const m=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:new T.Color(1.15,.95,.72),side:T.DoubleSide}));const a=i*1.047;m.position.set(Math.sin(a)*30,9,Math.cos(a)*30);m.lookAt(0,0,0);e.add(m)}S.environment=pm.fromScene(e,.03).texture;pm.dispose()}
 const C=new T.PerspectiveCamera(60,1,.1,200);
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}addEventListener('resize',size);size();
+const sat=v=>Math.max(0,Math.min(1,v));
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=60+18*sat((1-C.aspect)*2);C.updateProjectionMatrix()}addEventListener('resize',size);size();
 S.add(new T.HemisphereLight(col(0xdce9ff),col(0x76604b),.62));S.add(new T.AmbientLight(col(0xffffff),.12));const sun=new T.DirectionalLight(col(0xffe6bd),1.15);sun.castShadow=true;
 const ss=innerWidth>900?2048:1024;sun.shadow.mapSize.set(ss,ss);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:45});sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;S.add(sun,sun.target);
 // tekstur PBR prosedural
@@ -36,7 +37,6 @@ marble.wrapS=marble.wrapT=T.RepeatWrapping;marble.repeat.set(6,10);
 const paint=0xefe7d6,trim=0xf9f4e8,gold=0xc2a25a,walls=[];
 const flat=c=>new T.MeshBasicMaterial({color:c});
 function floorAt(x,z,w,d){const fx=surf('stone',.14),rm=fx.r.clone(),bm=fx.h.clone();for(const q of [rm,bm]){q.needsUpdate=true;q.repeat.set(w/3,d/3)}const t=marble.clone();t.needsUpdate=true;t.repeat.set(w/4,d/4);const m=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:t,roughness:.3,roughnessMap:rm,bumpMap:bm,bumpScale:.004,envMapIntensity:.8}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.receiveShadow=true;S.add(m)}
-[[0,0,24,40],[-17,0,10,6],[17,13,10,6]].forEach(a=>floorAt(...a));
 function text(p,str,w,h,x,y,z,col='#9a7a30',bg){const t=canvasTex(1024,Math.round(1024*h/w),g=>{const H=g.canvas.height;if(bg){g.fillStyle=bg;g.fillRect(0,0,1024,H)}g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';let f=H*.7;do{g.font=`bold ${f}px Georgia,serif`;f-=4}while(g.measureText(str).width>980);g.fillText(str,512,H/2)});
 const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t,transparent:true,toneMapped:false}));m.position.set(x,y,z);p.add(m)}
 // dinding: hilang otomatis saat kamera ada di baliknya
@@ -49,29 +49,22 @@ const glowM=new T.SpriteMaterial({map:dot,blending:T.AdditiveBlending,depthWrite
 const N=260,dp=new Float32Array(N*3);for(let i=0;i<N*3;i+=3){dp[i]=Math.random()*24-12;dp[i+1]=Math.random()*7;dp[i+2]=Math.random()*40-20}
 const dg=new T.BufferGeometry();dg.setAttribute('position',new T.BufferAttribute(dp,3));
 S.add(new T.Points(dg,new T.PointsMaterial({map:dot,size:.09,transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending})));
-const top_=wall(24,0,-20,0,4.9);wall(9.3,-7.35,-20,0);wall(9.3,7.35,-20,0);for(const a of [[8,0,-28,0],[8,-4,-24,H],[8,4,-24,-H]])wall(...a).scale.y=.64;const doors=[];top_.children[0].scale.y=.22;top_.children[0].position.y=5.35;top_.children[1].visible=false;
+const top_=wall(5.4,0,-20,0,4.9),doors=[];
+wall(9.3,-7.35,-20,0);wall(9.3,7.35,-20,0);
 function door(g,z,x,dz){const p=[-1,1].map(s=>{const q=new T.Group();g.add(q);q.position.z=z;box(2.6,4.8,.08,glass,0,2.4,0,q);box(.08,1.1,.16,0xc2a25a,-s*1.05,2.3,0,q);box(2.6,.14,.12,0xc2a25a,0,4.8,0,q);box(2.6,.14,.12,0xc2a25a,0,.08,0,q);q.position.x=s*1.3;q.userData.s=s;return q});doors.push({p,x,z:dz,o:0})}
 const lampM=new T.MeshBasicMaterial({color:0xfff1c4,toneMapped:false});
-for(const g of walls.slice()){const w=g===top_?[-9,9]:[];for(const p of w){box(.22,.6,.2,lampM,p,4.6,.15,g);const q=new T.Sprite(glowM);q.position.set(p,4.6,.4);q.scale.set(2,2.3,1);g.add(q)}}
-wall(17,-12,-11.5,H);wall(17,-12,11.5,H);wall(30,12,-5,-H);wall(4,12,18,-H);
-text(wall(6,-12,0,H,5.6),'LIFT',3,1,0,6.8,.1);
-text(wall(6,12,13,-H,5.6),'Titan Theater',5.4,1.2,0,6.8,.1);
-// lorong lift: 2 kiri, 2 kanan
 const lifts=[];
 function lift(g,p,x,z){box(2.5,4.3,.08,0xc2a25a,p,2.15,.04,g);box(2.1,4,.01,0x2a241a,p,2,.085,g);const h=[-1,1].map(s=>box(1.05,4,.06,0xb9bec4,p+s*.53,2,.13,g));box(.8,.35,.08,0x222222,p,4.75,.06,g);text(g,'▲▼',.6,.3,p,4.75,.12,'#ffb52e');lifts.push({h,p,x,z,o:0})}
-for(const [z,r] of [[-3,0],[3,Math.PI]]){const g=wall(10,-17,z,r);for(const p of [-2.4,2.4])lift(g,p,-17+(r?-p:p),z)}
-wall(6,-22,0,H);
-wall(10,17,10,0);wall(10,17,16,Math.PI);
-text(wall(6,22,13,-H,5.6),'Titan Theater',4.6,.9,0,6.4,.1);
 // pintu kaca Adrian
 const glass=new T.MeshStandardMaterial({color:col(0xbfe4ef),transparent:true,opacity:.18,roughness:.03,metalness:.2,envMapIntensity:2,depthWrite:false});
 glass.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n gl_FragColor.a=min(1.,gl_FragColor.a+pow(1.-abs(dot(normalize(vViewPosition),normal)),3.)*.6);')};
 door(top_,.05,0,-20);for(const x of [-2.7,2.7])box(.14,4.9,.2,0xc2a25a,x,2.45,.05,top_);text(top_,'Adrian',2.4,.7,0,5.35,.12,'#1d2b33','#ffffffee');
-box(15,2.4,.2,0xefe7d6,0,10.2,-.05,top_);text(top_,'Titan Center',14,2.2,0,10.2,.12);
+text(top_,'Titan Center',5,1,0,7,.12);
 // sisi bawah: full kaca + pintu kaca
 const bot=wall(24,0,20,Math.PI,0,false);walls.splice(walls.indexOf(bot),1);
 for(const x of [-7.5,7.5])box(9,9,.06,glass,x,4.5,0,bot);box(6,4,.06,glass,0,7,0,bot);
 for(let x=-12;x<=12;x+=3)if(x)box(.12,9,.14,0xc2a25a,x,4.5,0,bot);for(const y of [5,8.9])box(24,.14,.16,0xc2a25a,0,y,0,bot);door(bot,0,0,20);
+const ground=buildGroundFloor();
 box(32,.1,9,0xe6dcc6,0,-.06,24.6);
 box(44,.1,7.2,0x34373b,0,-.07,32.6);
 box(14,.2,16.4,0x3a3c40,0,-1.86,44).rotation.x=Math.atan(3.5/16);
@@ -110,17 +103,8 @@ const wg=new T.CylinderGeometry(.45,.45,.3,20),hg=new T.CylinderGeometry(.22,.22
 for(const b of [-.6,.6]){box(.06,.16,.35,new T.MeshBasicMaterial({color:0xfff1c4}),2.32,.85,b,g);box(.06,.16,.35,new T.MeshBasicMaterial({color:0xd6262c}),-2.3,1,b,g)}}
 for(const [i,x] of [-15.5,-10.5,10.5,15.5].entries())car(x,73.5,[0xf2f2f0,0x17191f,0xb9bec4,0x8d1c22][i],Y);S.children.slice(-4).forEach(g=>g.rotation.y=Math.PI/2);car(9,58,0x17191f,Y);car(-12,95,0x17191f,Y);
 for(const x of [-17,-10,10,17])tree(x,0,37);
-// lobby Titan Center
-const chrome=new T.MeshStandardMaterial({color:col(0x6b7075),roughness:.08,metalness:1,envMapIntensity:1.4});
-const warm=new T.MeshBasicMaterial({color:0xffe2a6,toneMapped:false});
-for(const x of [-4.6,4.6]){box(1.5,4,1.5,0xf7f2e6,x,2,-3);box(1.6,.2,1.6,0xc2a25a,x,.1,-3);
-const up=new T.Mesh(new T.CylinderGeometry(1.25,1.06,6.5,4),chrome);up.rotation.y=Math.PI/4;up.position.set(x,7.25,-3);S.add(up);
-for(const s of [-1,1]){box(.06,10,.04,0x111114,x+s*.3,5,-2.2);box(.16,.8,.06,warm,x+s*.3,3.6,-2.19)}box(.4,.7,.4,0xb9bec4,x+1.1,.35,-2.6)}
+// Tempat duduk di lobi
 box(3,.35,.9,0x17191f,0,.62,-10);for(const x of [-1.3,1.3])box(.1,.45,.7,0xb9bec4,x,.23,-10);
-box(.1,.1,6,warm,8.72,.12,-8);box(.12,1.1,1.8,0x17191f,9.2,2.05,-7);const wc=new T.Group();wc.position.set(9.12,2.08,-7);wc.rotation.y=-H;S.add(wc);text(wc,'WELCOME TO TITAN',1.65,.9,0,0,.02,'#9e1b25','#ffffff');
-for(const z of [-16,-11,9,15]){box(.08,1.3,2,0x2a241a,-11.75,2.8,z);box(.1,1.1,1.8,[0xd98a3a,0x2f6fae,0x5f9a5a,0x8d1c22][(z+16)%4],-11.72,2.8,z)}
-for(const y of [3.9,6.4]){box(.7,.25,28,0xf9f4e8,11.5,y,-5);box(.08,.9,28,glass,11.15,y+.55,-5);box(.12,.08,28,0xc2a25a,11.15,y+1.05,-5);box(.06,.06,28,warm,11.2,y-.16,-5)}
-for(let x=-9;x<=9;x+=4.5)for(let z=-16;z<=16;z+=8){const q=new T.Sprite(glowM);q.position.set(x,8.8,z);q.scale.set(.7,.7,1);S.add(q)}
 // gedung Titan Center dari luar
 const gedung=new T.Group();gedung.visible=false;S.add(gedung);
 const kc=kaca.clone();kc.needsUpdate=true;kc.wrapS=kc.wrapT=T.RepeatWrapping;kc.repeat.set(2,2);
@@ -130,20 +114,21 @@ for(let y=14;y<40;y+=2)box(3.4,.22,.9,0xf2f2f2,0,y,19.5,gedung);
 box(6,.4,4,0xf2f2f2,9,25,20,gedung);box(6,.4,4,0xf2f2f2,9,28.5,20,gedung);box(.4,3.5,4,0xf2f2f2,6.2,26.7,20,gedung);
 box(26,1.4,39,0xefe7d6,0,9.5,0,gedung);for(const x of [-12.4,12.4])box(.5,9,39,0xefe7d6,x,4.5,0,gedung);
 box(25,9,.2,0x2f4556,0,4.5,17.8,gedung);
+for(const [x,w] of [[-22.5,21],[27.5,31]]){
+  box(w,9,20,gm,x,4.5,10,gedung);
+  box(w,.6,20,trim,x,9,10,gedung);
+}
 // lantai 11
 const carpet=new T.Mesh(new T.PlaneGeometry(24,28),new T.MeshStandardMaterial({color:col(0x6d7078),roughness:1,bumpMap:surf('stone',.14).h,bumpScale:.02}));carpet.rotation.x=-Math.PI/2;carpet.position.set(100,0,-8);carpet.receiveShadow=true;S.add(carpet);
 floorAt(100,12,6,12);
 lift(wall(6,100,18,Math.PI),0,100,18);wall(12,97,12,H);wall(12,103,12,-H);
 wall(9,92.5,6,Math.PI);wall(9,107.5,6,Math.PI);text(wall(6,100,6,Math.PI,5.6),'Lantai 11 - Ruang Kerja',5.6,.8,0,6.6,.1);
 wall(24,100,-22,0);wall(28,88,-8,H);wall(28,112,-8,-H);
-const desks=[];for(const x of [90.8,94.4,97,103,105.6,109.2])for(let z=2;z>-20;z-=3.2)desks.push([x,z]);for(const x of [-6,-2.6,2.6,6])for(let z=-23.5;z>-31;z-=3.2)desks.push([x,z,6]);
+const desks=[];for(const x of [90.8,94.4,97,103,105.6,109.2])for(let z=2;z>-20;z-=3.2)desks.push([x,z]);for(const x of [-29,-25.6,-20.4,-17])for(let z=-6.5;z>-15;z-=3.2)desks.push([x,z,6]);
 function many(w,h,d,c,dx,y,dz){const m=new T.InstancedMesh(new T.BoxGeometry(w,h,d),mat(c),desks.length),o=new T.Object3D();desks.forEach(([x,z],i)=>{o.position.set(x+dx,y+(desks[i][2]||0),z+dz);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m)}
 many(2.3,.1,1.1,0xd8c49a,0,1.05,0);for(const x of [-1.05,1.05])many(.08,1,.9,0x555a60,x,.5,0);
 many(1,.62,.07,0x18181c,0,1.6,-.25);many(.9,.52,.01,0x3f8fd0,0,1.6,-.21);many(.1,.25,.1,0x18181c,0,1.2,-.27);many(.8,.04,.3,0x222228,0,1.12,.2);
 many(.75,.12,.7,0x2c3e66,0,.62,.95);many(.75,.8,.1,0x2c3e66,0,1.08,1.3);many(.12,.55,.12,0x222228,0,.3,.95);many(.7,.08,.7,0x222228,0,.05,.95);
-// resepsionis (kanan)
-box(1.4,1.3,6,0xd8c49a,9.5,.65,-8);box(1.8,.14,6.4,0xf7f2e6,9.5,1.37,-8);box(.05,.1,6,gold,8.77,.9,-8);box(.1,.6,.9,0x222228,9.6,1.75,-9);
-const rs=new T.Group();rs.position.set(8.76,.65,-8);rs.rotation.y=-H;S.add(rs);text(rs,'Resepsionis',4,.6,0,0,.02,'#5a4515');
 // Rakuni (pojok kiri bawah)
 const rk=new T.Group();rk.position.set(-10.3,0,16.5);S.add(rk);
 box(1.4,1.2,4,0x8a5a36,0,.6,0,rk);box(1.7,.12,4.3,0xf2e3c0,0,1.26,0,rk);
@@ -151,22 +136,6 @@ for(const z of [-2,2])box(.12,3.2,.12,0x5b3a22,.6,1.6,z,rk);
 for(let i=0;i<8;i++)box(1.9,.2,.55,i%2?0xfff3dd:0xd6452c,0,3.25,-1.93+i*.55,rk);
 for(let i=0;i<5;i++){box(.6,.08,.6,0xffffff,0,1.36,-1.5+i*.75,rk);box(.35,.28,.35,[0xe39a3a,0xc0572f,0xf0c95a][i%3],0,1.52,-1.5+i*.75,rk)}
 const rt=new T.Group();rt.position.set(.97,3.9,0);rt.rotation.y=H;rk.add(rt);text(rt,'RAKUNI',3.6,1,0,0,0,'#fff','#b3261e');
-// tangga, balkon, ruang kerja atas
-for(let i=0;i<18;i++){const h=(i+1)/3,z=12.75-i*.5;box(2.2,.34,.5,0xe6dcc6,-10.8,h-.17,z);box(2.2,.05,.1,0xc2a25a,-10.8,h,z+.22);if(i%3==0)box(.08,1.1,.08,0xc2a25a,-9.75,h+.55,z)}
-box(.1,.1,10.8,0xc2a25a,-9.75,4.25,8.5).rotation.x=Math.atan(2/3);
-box(2.2,.2,24,0xe6dcc6,-10.8,5.9,-8);box(12.4,.2,2.4,0xe6dcc6,-3.5,5.9,-18.8);
-box(.1,.1,21.6,0xc2a25a,-9.7,7.1,-6.8);box(12.4,.1,.1,0xc2a25a,-3.5,7.1,-17.6);for(let z=-17;z<=4;z+=3)box(.08,1.1,.08,0xc2a25a,-9.7,6.55,z);for(let x=-9;x<=2;x+=2.2)box(.08,1.1,.08,0xc2a25a,x,6.55,-17.6);
-box(18,.2,14,0x6d7078,0,5.9,-27);for(const a of [[18,0,-34,0],[14,-9,-27,H],[14,9,-27,-H]]){const g=wall(...a);g.position.y=6;g.scale.y=.6}
-text(S,'Ruang Kerja Lantai 2',6,.8,0,10,-33.7);
-// theater
-const carpetT=box(26,.1,28,0x4a1218,35,-.06,14);
-function redWall(...a){const g=wall(...a);g.children[0].material=mat(0x5a1a20);return g}
-redWall(10,22,5,H);redWall(12,22,22,H);redWall(28,48,14,-H);redWall(26,35,0,0);redWall(26,35,28,Math.PI);
-box(6,1,27,0x3b2417,45,.5,14);box(2,.5,4,0x3b2417,41,.25,14);box(.2,6,16,new T.MeshBasicMaterial({color:0xf4f1e8}),47.6,4.4,14);
-for(const z of [3.5,24.5])for(let k=0;k<5;k++){const m=new T.Mesh(new T.CylinderGeometry(.5,.6,7,10),mat(0xa51c26));m.position.set(46.5,4.5,z+(k-2)*.85);S.add(m)}
-box(.9,1.1,23,0xa51c26,46.6,8.2,14);
-const seats=[];for(let x=26;x<=38;x+=2)for(let z=2.8;z<26;z+=1.3)if(z<11||z>15)seats.push([x,z]);
-for(const [w,h,d,dx,y,c] of [[.7,.2,1,0,.6,0xb3202c],[.25,1,1,-.4,1.1,0xb3202c],[.7,.12,.12,0,.85,0x2a1a12],[.3,.5,.3,0,.25,0x222228]]){const m=new T.InstancedMesh(new T.BoxGeometry(w,h,d),mat(c),seats.length),o=new T.Object3D();seats.forEach(([x,z],i)=>{o.position.set(x+dx,y,z+(w==.7&&h==.12?.55:0));o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;m.receiveShadow=true;S.add(m)}
 // karakter
 const P=new T.Group();S.add(P);const B=new T.Group();P.add(B);const Hd=new T.Group();Hd.position.y=2.05;const fore=[];
 const shirt=0xaad5f5,dark=0x1e1e26,skin=0xb78264,hair=0x17161a,red=0xd6262c;
@@ -192,7 +161,7 @@ const scarf=new T.Group();B.add(scarf);box(1,.12,.6,0xc98a1e,0,1.12,0,scarf);for
 for(const c of [...P.children])if(c!==B){if(c.position.y>2.15){c.position.y-=2.05;Hd.add(c)}else B.add(c)}B.add(Hd);scarf.visible=false;
 const sh=new T.Mesh(new T.CircleGeometry(.65,24),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.18,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.01;P.add(sh);
 const tagCanvas=document.createElement("canvas");tagCanvas.width=512;tagCanvas.height=80;const tagCtx=tagCanvas.getContext("2d");const tagTexture=new T.CanvasTexture(tagCanvas);tagTexture.encoding=T.sRGBEncoding;const tag=new T.Sprite(new T.SpriteMaterial({map:tagTexture,transparent:true}));tag.scale.set(2.1,.33,1);tag.position.y=3.8;P.add(tag);
-P.position.z=12;P.rotation.y=Math.PI;
+P.position.z=14;P.rotation.y=Math.PI;
 // NPC pengunjung dan staf
 const npcs=[];
 function makeNpc(x,z,isFemale=false,rot=0,scale=1){
@@ -219,9 +188,9 @@ if(isFemale){box(.78,.5,.2,darkHair,0,2.58,-.43,g);box(.76,.36,.18,darkHair,0,2.
 const shadow=new T.Mesh(new T.CircleGeometry(.65,24),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.14,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.01;g.add(shadow);
 g.scale.setScalar(scale);npcs.push({g,legs,arms,fore,phase:Math.random()*6.28,target:null,walkTime:0,idle:0,speed:.65+Math.random()*.4});
 return g}
-[[-8,-10,false,.35], [7,-10,true,-.6], [-8,8,true,.9], [8,9,false,2.1]].forEach(a=>makeNpc(...a));
+[[-8,-10,false,.35], [7,-10,true,-.6], [-8,8,true,.9], [17,13,false,2.1]].forEach(a=>makeNpc(...a));
 [[92,-12,false,.2,.88],[108,-12,true,-1.1,.88]].forEach(a=>makeNpc(...a));
-const guardG=[];const guards=[[7.7,-5,-Math.PI/2],[-3.7,18.3,Math.PI],[3.7,18.3,Math.PI]];
+const guardG=[];const guards=[[7.7,1,-Math.PI/2],[-3.7,18.3,Math.PI],[3.7,18.3,Math.PI]];
 for(const [x,z,r] of guards){const g=makeNpc(x,z,false,r);npcs.pop();guardG.push(g);g.traverse(o=>{if(o.material===mat(0x91c9e8))o.material=mat(0x17191f)});box(1,.22,.96,0x0d0e12,0,3.34,0,g);box(.7,.08,.3,0x0d0e12,0,3.24,.55,g);text(g,'SECURITY',.7,.18,0,1.75,.28,'#ffffff')}
 // kontrol
 let yaw=0,pitch=.42,jh=0,vy=0,dance=false,dt0=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
@@ -235,32 +204,27 @@ el.onpointermove=e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.00
 el.onlostpointercapture=()=>drag=null;
 const jump=()=>{if(vy===0){vy=9.5;setDance(false)}},setDance=o=>{dance=o;dt0=0;scarf.visible=o;db.classList.toggle('on',o)};
 u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};db.onclick=()=>setDance(!dance);
-addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' ')jump()});addEventListener('keyup',e=>keys[e.key]=0);addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
+addEventListener('keydown',e=>{keys[e.key]=1;if(e.key===' '&&!planDialog.open)jump()});addEventListener('keyup',e=>keys[e.key]=0);addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d;
-const areas=[[-11.3,11.3,-19.3,19.3],[-21.3,-10,-2.3,2.3],[10,21.3,10.7,15.3],[-14,14,20.7,35],[-3.4,3.4,-27.3,-20.7],[97.6,102.4,5,17.4],[88.6,111.4,-21.3,5.3]];
-const obs=[[-5.4,-3.8,-3.8,-2.2],[3.8,5.4,-3.8,-2.2],[-1.6,1.6,-10.5,-9.5],
-[-4.4,-2.8,83.2,84.8,-3.5],[2.8,4.4,83.2,84.8,-3.5],[-9.5,-8.5,83.2,84.8,-3.5],[8.5,9.5,83.2,84.8,-3.5],...[-15.5,-10.5,10.5,15.5].map(x=>[x-1.1,x+1.1,71.2,75.8,-3.5]),[6.8,11.2,56.9,59.1,-3.5],[-15.3,-9.5,61.6,62.4,-3.5],[11.3,12.7,27.3,28.7],[-12.7,-11.3,27.3,28.7],[8,12,-11.7,-4.3],[-12,-8.8,13.8,19.2],[-12,-9.5,3.8,12.5],[-7.6,-2.4,29.2,32],[2.4,7.6,29.2,32],[10.4,15.6,32.6,35.4],[-7,-6,26.5,27.5],[6,7,26.5,27.5],
+const areas=[...ground.areas,[97.6,102.4,5,17.4],[88.6,111.4,-21.3,5.3]];
+const obs=[...ground.obstacles,[-1.6,1.6,-10.5,-9.5],
+[-4.4,-2.8,83.2,84.8,-3.5],[2.8,4.4,83.2,84.8,-3.5],[-9.5,-8.5,83.2,84.8,-3.5],[8.5,9.5,83.2,84.8,-3.5],...[-15.5,-10.5,10.5,15.5].map(x=>[x-1.1,x+1.1,71.2,75.8,-3.5]),[6.8,11.2,56.9,59.1,-3.5],[-15.3,-9.5,61.6,62.4,-3.5],[11.3,12.7,27.3,28.7],[-12.7,-11.3,27.3,28.7],[-12,-8.8,13.8,19.2],[-7.6,-2.4,29.2,32],[2.4,7.6,29.2,32],[10.4,15.6,32.6,35.4],[-7,-6,26.5,27.5],[6,7,26.5,27.5],
 ...[-17,-10,10,17].map(x=>[x-.4,x+.4,36.6,37.4]),
 ...guards.map(([x,z])=>[x-.6,x+.6,z-.6,z+.6]),...desks.map(([x,z,y])=>[x-1.3,x+1.3,z-.7,z+1.6,y||0,1.15])];
-for(let x=26;x<=38;x+=2)obs.push([x-.6,x+.5,2,11.3,0,1.5],[x-.6,x+.5,14.7,26,0,1.5]);
 // tinggi objek yang bisa dinaiki [x awal, z awal, tinggi]
-for(const [x,z,t] of [[8,-11.7,1.45],[-1.6,-10.5,.8],[-12,13.8,1.35],[-7.6,29.2,2],[2.4,29.2,2],[10.4,32.6,2],[-16.6,71.2,2],[-11.6,71.2,2],[9.4,71.2,2],[14.4,71.2,2],[6.8,56.9,2]])for(const o of obs)if(Math.abs(o[0]-x)<.01&&Math.abs(o[2]-z)<.01)o[5]=t;
-const sat=v=>Math.max(0,Math.min(1,v));
+for(const [x,z,t] of [[-1.6,-10.5,.8],[-12,13.8,1.35],[-7.6,29.2,2],[2.4,29.2,2],[10.4,32.6,2],[-16.6,71.2,2],[-11.6,71.2,2],[9.4,71.2,2],[14.4,71.2,2],[6.8,56.9,2]])for(const o of obs)if(Math.abs(o[0]-x)<.01&&Math.abs(o[2]-z)<.01)o[5]=t;
 // [x0,x1,z0,z1,tinggi,tangga]
-const zones=[[-11.7,-9.8,4,13,(x,z)=>6*sat((13-z)/9),1],[-11.7,-9.8,-19.6,4.4,6],[-11.7,2.4,-19.6,-18,6],[-2.1,2.1,-21.2,-18.5,6],[-8.5,8.5,-33.4,-20.6,6],
-...areas.filter(a=>a[2]!==20.7).map(a=>[...a,0]),[-20,20,20.6,36.2,0],[-6.8,6.8,36,52.2,(x,z)=>-3.5*sat((z-36)/16)],[-24,24,52,84,-3.5],[-8.4,8.4,83.5,90.5,-3.5],[-30,30,90,100,-3.5],
-[20.5,23.5,10.7,15.3,0],[22.6,40,.6,27.4,0],[40,42.2,11,15,x=>sat((x-40)/2)],[42,47.3,.8,27.2,1]];
+const zones=[...ground.levels,...areas.map(a=>[...a,0]),[-20,20,20.6,36.2,0],
+[-6.8,6.8,36,52.2,(x,z)=>-3.5*sat((z-36)/16)],[-24,24,52,84,-3.5],
+[-8.4,8.4,83.5,90.5,-3.5],[-30,30,90,100,-3.5]];
 const hOf=(a,x,z)=>typeof a[4]=='function'?a[4](x,z):a[4];
 function walk(x,z,y,j=0){for(const a of zones){if(!inside(x,z,a[0],a[1],a[2],a[3]))continue;const h=hOf(a,x,z);if(Math.abs(h-y)<.6&&(a[5]||!obs.some(o=>inside(x,z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-h)<1&&!(o[5]&&j>=o[5]-.3))))return h}
 return y==0&&doors.some(d=>d.o>.7&&inside(x,z,d.x-2.2,d.x+2.2,d.z-.9,d.z+.9))?0:null}
 const free=(x,z)=>walk(x,z,0)===0;
-const fb=document.getElementById('f'),fx=document.getElementById('x'),mm=document.getElementById('m').getContext('2d');let near=null,ride=null;
+const fb=document.getElementById('f'),fx=document.getElementById('x');let near=null,ride=null;
 fb.onclick=()=>{if(near&&!ride){ride={l:near,t:0,done:false};setDance(false)}};
-function map(){const p=P.position,k=7,X=x=>132+(x-p.x)*k,Z=z=>132+(z-p.z)*k;mm.clearRect(0,0,264,264);
-const r=(a,c)=>{mm.fillStyle=c;mm.fillRect(X(a[0]),Z(a[2]),(a[1]-a[0])*k,(a[3]-a[2])*k)};zones.forEach(a=>{if(Math.abs(hOf(a,(a[0]+a[1])/2,(a[2]+a[3])/2)-p.y)<3.6)r(a,'#e9e1d0')});obs.forEach(o=>{if(Math.abs((o[4]||0)-p.y)<2)r(o,'#9b8a68')});doors.forEach(d=>r([d.x-2.6,d.x+2.6,d.z-.4,d.z+.4],'#4fb4d8'));lifts.forEach(l=>r([l.x-1,l.x+1,l.z-.5,l.z+.5],'#e0a020'));
-mm.save();mm.translate(132,132);mm.rotate(Math.PI-P.rotation.y);mm.beginPath();mm.moveTo(0,-17);mm.lineTo(12,13);mm.lineTo(-12,13);mm.closePath();mm.fillStyle='#d6262c';mm.fill();mm.lineWidth=3;mm.strokeStyle='#fff';mm.stroke();mm.restore();
-mm.fillStyle='#ffe3a1';mm.font='bold 24px system-ui';mm.fillText(p.y>4?'Lt 2':p.x>50?'Lt 11':p.x>22&&p.z<29?'Theater':p.z>20?'Luar':'Lobi',12,250)}
+const map=createMap();
 // tombol kamera: sembunyikan UI
 const cam=document.createElement('button');cam.id='cam';cam.setAttribute('aria-label','Sembunyikan atau tampilkan UI');
 cam.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg>';document.body.appendChild(cam);
@@ -290,10 +254,11 @@ pantBases.forEach(o=>o.material.color.copy(col(swim?skin:dark)));swimShins.forEa
 document.getElementById('kn').textContent=n}
 pakai(0);updateTag();document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
 addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
-document.getElementById('play').onclick=()=>{playing=true;yaw=0;pitch=.42;document.body.classList.add('play')};
+const concert=createConcert();
+document.getElementById('play').onclick=()=>{playing=true;concert.start(characterIndex);yaw=0;pitch=.42;document.body.classList.add('play')};
 // obrolan NPC
 const nama=['Taufiq','Ferdi','Danur','val','hamam','zul','hafi','Raihan','GReg','Rizky','mas Fajar','mas Yohan','mas Amru','brilly','iman','SEto','Jephta','Nanda','Dei','Akil','Tan','owi'].sort(()=>Math.random()-.5);
-const sapa=['Halo, Ival! Lagi jalan-jalan?','Sudah makan siang belum?','Coba mampir ke Rakuni, yuk.','Ruang kerja ada di lantai 11 ya.','Semangat kerjanya hari ini!','Titan Theater ada di ujung lorong kanan.'];
+const sapa=['Halo, Ival! Lagi jalan-jalan?','Sudah makan siang belum?','Coba mampir ke Rakuni, yuk.','Ruang kerja ada di lantai 11 ya.','Semangat kerjanya hari ini!','Ke kanan dari pintu utama, lalu masuk lewat pintu tengah Titan Theater.'];
 const people=[...npcs.map(n=>n.g),...guardG];people.forEach((g,i)=>g.userData.nama=nama[i%nama.length]);npcs.forEach(n=>n.g.userData.npc=n);
 const pb=document.getElementById("p"),hitfx=document.getElementById("hitfx");
 const react=document.createElement("div");react.id="react";const reactName=document.createElement("b"),reactText=document.createElement("span");react.append(reactName,reactText);document.body.appendChild(react);
@@ -329,13 +294,14 @@ talk=g;talkT=4;bn.textContent=g.userData.nama;bt.textContent=sapa[Math.floor(Mat
 g.rotation.y=Math.atan2(P.position.x-g.position.x,P.position.z-g.position.z);const n=npcs.find(n=>n.g===g);if(n){n.target=null;n.idle=4}});
 function bubble(dt){talkT-=dt;let on=talk&&talkT>0&&talk.visible&&!(reactT>0&&talk===reactNpc);if(on){head.copy(talk.position);head.y+=3.6*talk.scale.y;head.project(C);on=head.z<1;bub.style.left=(head.x+1)/2*innerWidth+'px';bub.style.top=(1-head.y)/2*innerHeight+'px'}bub.style.display=on?'block':'none'}
 // objek dalam gedung disembunyikan saat dilihat dari luar
-const isDalam=({x,y,z})=>(x>-13&&x<13&&z>-36&&z<18)||(x>-24&&x<=-13&&z>-4&&z<4)||(x>=13&&x<50&&z>-1&&z<29&&y>-1)||x>80;
+const isDalam=({x,z})=>z<20||x>80;
+const wallSet=new Set(walls);
 const dalam=S.children.filter(o=>o!==P&&o!==sky&&o!==gedung&&o!==sun&&o!==sun.target&&!o.isLight&&isDalam(o.position));
 for(const o of dalam)o.userData.v=o.visible;
 let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15;
-if(ride||!playing){x=y=0}if(move&&!ride&&playing){if(dance)setDance(false);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
+if(ride||!playing||planDialog.open){x=y=0}if(move&&!ride&&playing&&!planDialog.open){if(dance)setDance(false);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
 let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
 vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 const w=Math.sin(t)*.65;legs[0].rotation.set(w,0,0);legs[1].rotation.set(-w,0,0);
@@ -374,10 +340,18 @@ B.position.set(q*.2,jh-.08-Math.abs(q2)*.07,0);B.rotation.set(0,q*.35,-q*.07);Hd
 legs[0].rotation.set(q>0?-q*.35:0,0,-.1);legs[1].rotation.set(q<0?q*.35:0,0,.1)}
 if(strike){strike.t+=dt;const k=Math.sin(Math.min(1,strike.t/.28)*Math.PI);if(strike.kind==="punch"){arms[1].rotation.set(-1.55*k,0,-.15);fore[1].rotation.x=-.55*k;B.rotation.y=.12*k}else{legs[1].rotation.set(-1.45*k,0,.08);B.rotation.x=-.18*k;arms[0].rotation.z=.35*k}if(strike.t>.42){strike=null;pb.classList.remove("on")}}
 sh.position.y=sup+.02;sh.scale.setScalar(Math.max(.5,1-(jh-sup)*.2));tag.position.y=3.8+jh;
-const d=6.5*Math.cos(pitch);C.position.set(P.position.x+Math.sin(yaw)*d,P.position.y+2.2+6.5*Math.sin(pitch),P.position.z+Math.cos(yaw)*d);
+// Tarik kamera sedikit di foyer dan auditorium agar pintu dan panggung terlihat.
+const wide=P.position.x<50?sat((P.position.x-14)/8)*sat((21-P.position.z)/3):0;
+const portrait=sat((1-C.aspect)*2);
+const radius=6.5+wide*2.3+portrait*2.2,tilt=pitch-wide*.1-portrait*.08,d=radius*Math.cos(tilt);
+const atLift=P.position.y===0&&inside(P.position.x,P.position.z,-33,-12,-11,-5);
+const ceiling=atLift?5.4:P.position.y<=2&&P.position.z<20?8.35:Infinity;
+const cameraY=P.position.y+Math.max(.4,2.2+radius*Math.sin(tilt));
+C.position.set(P.position.x+Math.sin(yaw)*d,Math.min(ceiling,cameraY),P.position.z+Math.cos(yaw)*d);
 if(shake>0){C.position.x+=(Math.random()-.5)*shake;C.position.y+=(Math.random()-.5)*shake*.6;shake=Math.max(0,shake-dt*1.1)}
 C.lookAt(P.position.x,P.position.y+2.1+jh*.3,P.position.z);
 if(!playing){const a=P.rotation.y;C.position.set(P.position.x+Math.sin(a)*7,2.8,P.position.z+Math.cos(a)*7);C.lookAt(P.position.x,.9,P.position.z)}
+if(playing)concert.camera(move);
 sky.position.copy(C.position);sun.target.position.copy(P.position);sun.position.copy(P.position).addScaledVector(sunDir,20);
 for(let i=0;i<N*3;i+=3){dp[i]+=Math.sin(now*.0004+i)*.002;dp[i+1]+=dt*.08;if(dp[i+1]>7)dp[i+1]=0}dg.attributes.position.needsUpdate=true;
 fc++;ft+=dt;if(ft>3){if(fc/ft<40&&pr>1){pr=1;R.setPixelRatio(pr);size()}fc=ft=0}
@@ -385,11 +359,15 @@ for(const d of doors){d.o+=((Math.hypot(P.position.x-d.x,P.position.z-d.z)<4.5?1
 near=lifts.find(l=>P.position.y<1&&Math.abs(P.position.x-l.x)<1.5&&Math.abs(P.position.z-l.z)<2.2)||null;fb.style.display=near&&!ride?'block':'none';if(near)fb.textContent=near.x>50?'L':'11';
 for(const l of lifts){l.o+=((ride&&ride.l===l&&!ride.done?1:0)-l.o)*Math.min(1,dt*5);l.h.forEach((m,i)=>m.position.x=l.p+(i?1:-1)*(.53+l.o*.75))}
 if(ride){ride.t+=dt;fx.style.opacity=Math.max(0,Math.min(1,ride.done?(1.9-ride.t)*2:(ride.t-.7)*2));
-if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,15.5);P.rotation.y=Math.PI;yaw=0}else{P.position.set(-19.4,0,-1);P.rotation.y=Math.PI/2;yaw=-Math.PI/2}}
+if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,15.5);P.rotation.y=Math.PI;yaw=0}else{P.position.set(-19.5,0,-8);P.rotation.y=Math.PI/2;yaw=-Math.PI/2}}
 if(ride.t>2){ride=null;fx.style.opacity=0}}
 map();
-gedung.visible=playing&&P.position.z>20.6&&P.position.x>-31&&(P.position.x<21.5||P.position.y<-1);
+gedung.visible=playing&&P.position.z>20.6;
 for(const g of walls)g.visible=(C.position.x-g.position.x)*Math.sin(g.rotation.y)+(C.position.z-g.position.z)*Math.cos(g.rotation.y)>0&&(P.position.x-g.position.x)*Math.sin(g.rotation.y)+(P.position.z-g.position.z)*Math.cos(g.rotation.y)>-.2;
-for(const o of dalam)if(gedung.visible)o.visible=false;else if(!walls.includes(o))o.visible=o.userData.v;
+for(const o of dalam)if(gedung.visible)o.visible=false;else if(!wallSet.has(o))o.visible=o.userData.v;
+bot.visible=(P.position.z-20)*(C.position.z-20)>0;
+ground.theater.interior.visible=!gedung.visible&&P.position.x>10&&P.position.x<50;
+ground.theater.screen.visible=C.position.z>-43.7;
+if(playing)concert.update(now,dt);
 bubble(dt);stepFx(dt);R.render(S,C);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

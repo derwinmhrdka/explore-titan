@@ -4,7 +4,7 @@ canvas{display:block}#x{z-index:5}h1{position:fixed;left:0;right:0;top:calc(12px
 #j{left:24px;width:120px;height:120px;border-radius:50%;background:#fff9;border:3px solid #a8894a}
 #k{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#a8894a;pointer-events:none}
 .b{right:22px;width:76px;height:76px;padding:12px;border-radius:50%;border:3px solid #a8894a;background:#fffaf0;color:#3a2f1c;touch-action:none}.b svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#d{margin-bottom:90px}#d.on{background:#a8894a;color:#fff}body.play h1{animation:hi .6s 3s forwards}
-body:not(.play) :is(#j,#m,.b){visibility:hidden}body.play #menu{display:none}
+body:not(.play) :is(#j,#mapButton,.b){visibility:hidden}body.play #menu{display:none}
 #menu{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:14px;border-radius:22px;background:#1f1a12e6;border:2px solid #e7c77a;color:#ffe3a1;text-align:center}
 #ks{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:20px}#menu button{padding:12px;border-radius:12px;border:2px solid #e7c77a66;background:#fff1;color:#ffe3a1;font-weight:700;font-size:15px}
 #ks button{width:56px}#menu #play{width:100%;font-size:22px;background:linear-gradient(145deg,#f3d992,#a67c2e);color:#241c0d}@keyframes hi{to{opacity:0;visibility:hidden}}
@@ -16,11 +16,23 @@ body:not(.play) :is(#j,#m,.b){visibility:hidden}body.play #menu{display:none}
 #react{display:none;position:fixed;transform:translate(-50%,-100%);max-width:210px;padding:8px 12px;border-radius:14px;background:#fff4e8;color:#2b2416;border:2px solid #c4452d;font-size:14px;text-align:center;pointer-events:none;z-index:4}
 #react b{display:block;color:#9e1b25}
 body.noui #react{visibility:hidden}
-#m{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));width:96px;height:96px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12cc;box-shadow:0 6px 18px #0005;pointer-events:none}
+#mapButton{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top,0px));padding:0;border:0;background:none;cursor:zoom-in;color:#ffe3a1}
+#m{width:clamp(104px,16vmin,144px);height:auto;border-radius:50%;border:2px solid #e7c77a;background:#261e1de6;box-shadow:0 6px 18px #0005}
+#areaName{display:block;position:relative;width:fit-content;margin:-14px auto 0;padding:4px 12px;background:#30251e;border:1px solid #e7c77a;border-radius:12px;font:bold 12px system-ui}
+#floorPlan{background:#241e1e;color:#ffe3a1;width:min(92vw,calc(100dvh - 118px),680px);padding:0;border:2px solid #e7c77a;border-radius:18px;box-shadow:0 18px 70px #0006}
+#floorPlan::backdrop{background:#17100ed4}
+#floorPlan header,#floorPlan footer{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:8px}
+#planTitle{font-size:clamp(16px,3vw,22px);margin:0}
+#closePlan{cursor:pointer;background:#473932;color:inherit;border:0;border-radius:50%;font-size:26px;width:36px;height:36px;line-height:1}
+#plan{width:100%;height:auto}
+#floorPlan footer{font-size:clamp(11px,2vw,14px);padding-block:13px;color:#fff2dc}
+#floorPlan footer span::before{content:"";display:inline-block;width:10px;height:10px;background:#df4835;border:2px solid white;border-radius:50%;margin-right:7px;vertical-align:middle}
+#floorPlan footer span+span::before{height:0;width:24px;border:0;border-radius:0;background:none;border-top:3px dashed #5acdc3}
+@media(max-height:450px){#floorPlan{width:min(90vw,calc(100dvh - 80px))}#floorPlan header,#floorPlan footer{padding:4px 8px}}
 #x{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
-#cam{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12cc;color:#ffe3a1;padding:9px;z-index:6}
+#cam,#concertAudio,#concertView{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12cc;color:#ffe3a1;padding:9px;z-index:6}
 body:not(.play) #cam{display:none}
-body.noui :is(#j,#m,.b,h1){visibility:hidden!important}
+body.noui :is(#j,#mapButton,.b,h1){visibility:hidden!important}
 body.noui #cam{opacity:0;transition:opacity .3s 1.2s}
 #bub{display:none;position:fixed;transform:translate(-50%,-100%);max-width:200px;padding:8px 12px;border-radius:14px;background:#fffdf6;color:#2b2416;border:2px solid #a8894a;font-size:14px;text-align:center;pointer-events:none;z-index:4}
 #bub b{display:block;color:#9e1b25}
@@ -46,3 +58,10 @@ body:not(.play) #playerName{border-radius:0;border:3px solid #e7c77a;background:
 body:not(.play) #playerName:focus{border-color:#fff1b0;box-shadow:4px 4px 0 #0b0804,0 0 0 3px #e7c77a88}
 body:not(.play) #menu #play{font-size:14px;letter-spacing:1px;background:#e7c77a;color:#1a1208;border-color:#fff1b0;box-shadow:4px 4px 0 #8a6230}
 body:not(.play) #react{display:none!important}
+#concertAudio{right:72px;cursor:pointer}
+#concertAudio svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#concertAudio[aria-pressed="true"] .silent,#concertAudio[aria-pressed="false"] .waves,body.noui #concertAudio{display:none}
+
+#concertView{right:132px;width:auto;border-radius:24px;padding:0 14px;font:bold 14px system-ui;cursor:pointer}
+body.noui #concertView,body.watching :is(#j,#mapButton,.b){visibility:hidden}
+@media(max-width:340px){#concertView{right:12px;top:calc(70px + env(safe-area-inset-top,0px))}}

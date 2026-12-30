@@ -27,7 +27,23 @@
   </div>
   <button id="play">▶ Play</button>
 </div>
-<canvas id="m" width="264" height="264"></canvas>
+<button id="mapButton" aria-label="Buka denah lantai dasar" aria-haspopup="dialog">
+  <canvas id="m" width="320" height="320"></canvas>
+  <span id="areaName"></span>
+</button>
+<dialog id="floorPlan" aria-labelledby="planTitle">
+  <header><h2 id="planTitle">Denah lantai dasar</h2><button id="closePlan" aria-label="Tutup denah">×</button></header>
+  <canvas id="plan" width="840" height="800" aria-label="Dari pintu utama, belok kanan dan masuk melalui pintu tengah Titan Theater."></canvas>
+  <footer><span id="location"></span><span>Jalur ke teater</span></footer>
+</dialog>
+<button id="concertView" hidden>Tonton</button>
+<button id="concertAudio" hidden aria-pressed="true" aria-label="Bisukan musik teater">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>
+    <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>
+    <path class="silent" d="m16 9 6 6m0-6-6 6"/>
+  </svg>
+</button>
 <div id="x"></div>
 <div id="hitfx"></div>
 <button class="b" id="f" aria-label="Naik lift"></button>
@@ -53,6 +69,9 @@
   </svg>
 </button>
 <script src="lib/three.min.js"></script>
+<script src="js/ground-floor.js"></script>
+<script src="js/map.js"></script>
+<script src="js/concert.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

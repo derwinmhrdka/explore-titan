@@ -5,13 +5,25 @@ Buka `index.html` di browser. Bisa tanpa internet.
 ## Kontrol
 - Joystick atau tombol panah: jalan
 - Geser layar: putar kamera
+- Ketuk peta mini di kiri atas untuk membuka denah lantai dasar. Garis putus-putus menunjukkan jalan ke teater.
 - Tombol ikon atau spasi: loncat
 - Tombol ikon penari: joged Jawa
 - Tombol ikon tinju: pukul atau tendang NPC
 
+## Menuju Titan Theater
+Dari posisi awal, jalan ke kanan sampai karpet merah. Masuk lewat pintu kaca tengah di antara dua toilet. Pintu terbuka otomatis. Ikuti tangga dan lorong tengah di antara empat baris kursi sampai ke panggung.
+
+## Konser Titan Theater
+Penyanyi, gitaris, dan drummer tampil bersama dua karakter yang tidak dipilih. Musik instrumental terdengar saat mendekati teater. Ikon pengeras suara membisukan atau menyalakan musik tanpa mengubah tempo tarian.
+
+Di dalam teater, tekan **Tonton** untuk melihat seluruh panggung. Tekan **Kembali**, geser kamera, atau mulai berjalan untuk melanjutkan eksplorasi.
+
 ## Isi
 - `index.html`, `css/style.css`: tampilan
 - `js/game.js`: dunia, karakter, gerak, kamera
+- `js/ground-floor.js`: tata ruang lobi, tangga, lift, dan teater
+- `js/concert.js` dan `assets/titan-groove.mp3` memuat animasi panggung dan musik orisinal 120 BPM
+- `js/map.js`: peta mini dan denah lantai dasar
 - `lib/`: Three.js r128
 - `assets/ival_face.jpg`, `assets/amru_face.jpg`, `assets/rizky_face.jpg`: tekstur wajah karakter
 - `assets/`: sprite 2D versi awal (tidak dipakai game 3D)
