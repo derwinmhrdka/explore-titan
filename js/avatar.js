@@ -219,16 +219,24 @@ function createAvatar(face){
   return {body,torso,head,arms,fore,legs,showScarf,dress,step};
 }
 
-function walkPose(avatar,time,amount){
-  const {body,torso,arms,fore}=avatar;
+function walkPose(avatar,time,amount,run=0){
+  const {body,torso,head,arms,fore}=avatar;
   const stride=Math.sin(time)*amount;
-  const drop=(.012+.094*stride*stride)*amount;
+  // Saat berlari, pinggul turun ketika menapak dan naik saat kedua kaki melayang.
+  const walkDrop=.012+.094*stride*stride,runDrop=.11-.18*stride*stride;
+  const drop=(walkDrop+(runDrop-walkDrop)*run)*amount;
   body.position.y-=drop*body.scale.y;
-  torso.rotation.y=-.125*stride;
+  torso.rotation.y=-(.125+.085*run)*stride;
+  if(run){
+    torso.rotation.x=.22*run;
+    head.rotation.x=-.16*run;
+  }
   for(let i=0;i<2;i++){
     const s=i?1:-1,lift=Math.max(0,s*Math.cos(time))*amount;
-    avatar.step(i,s*.048,drop+.23*lift,s*.48*stride);
-    arms[i].rotation.set(s*.52*stride,0,s*.136);
-    fore[i].rotation.set(-.24-.45*amount,0,-s*.05);
+    const forward=s*stride;
+    const rise=drop+(.23+.33*run)*lift+.34*run*Math.max(0,-forward)**2;
+    avatar.step(i,s*.048,rise,(.48+.26*run)*forward);
+    arms[i].rotation.set((.52+.34*run)*forward+.32*run,0,s*.136);
+    fore[i].rotation.set(-.24-.45*amount-.64*run,0,-s*.05);
   }
 }
