@@ -86,7 +86,10 @@ body:not(.play) #home{
 #d{cursor:pointer}
 #emotes{
   --gold:#f9d587;
-  width:min(92vw,90dvh,470px);aspect-ratio:1;box-sizing:border-box;
+  /* WebKit bisa meratakan dialog dengan isi absolut jika hanya memakai aspect-ratio. */
+  --diameter:min(92vw,90dvh,470px);
+  width:var(--diameter);height:var(--diameter);box-sizing:border-box;
+  max-width:none;max-height:none;
   margin:auto;padding:0;border:3px solid var(--gold);border-radius:50%;
   overflow:hidden;background:#a88b54;color:#fff5df;
   box-shadow:0 0 0 5px #21180fad,0 16px 48px #0009;
