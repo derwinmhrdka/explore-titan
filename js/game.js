@@ -175,18 +175,13 @@ const npcs=[
   ...guards.map(([x,z,r])=>makeNpc(x,z,r,0x202b41,{guard:true}))
 ];
 // kontrol
-let yaw=0,pitch=.42,jh=0,vy=0,dance=null,danceTime=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
+let yaw=0,pitch=.42,jh=0,vy=0,dance=null,danceTime=0,jx=0,jy=0,jmag=0,t=0,last=performance.now(),drag=null;const keys={};
 const j=document.getElementById('j'),k=document.getElementById('k'),u=document.getElementById('u'),db=document.getElementById('d');
-const runButton=document.getElementById('run');
-let runLocked=false,runBlend=0;
-runButton.onclick=()=>{
-  runLocked=!runLocked;
-  runButton.setAttribute('aria-pressed',String(runLocked));
-};
-function stick(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;k.style.transform=`translate(${jx*35}px,${jy*35}px)`}
+let runBlend=0;
+function stick(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const length=Math.hypot(x,y),n=Math.max(1,length);jmag=Math.min(1,length);jx=x/n;jy=y/n;k.style.transform=`translate(${jx*35}px,${jy*35}px)`}
 let dragStick=null;
 j.onpointerdown=e=>{dragStick=e.pointerId;j.setPointerCapture(e.pointerId);stick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))stick(e)};
-j.onlostpointercapture=()=>{dragStick=null;jx=jy=0;k.style.transform=''};
+j.onlostpointercapture=()=>{dragStick=null;jx=jy=jmag=0;k.style.transform=''};
 const el=R.domElement;
 el.onpointerdown=e=>{if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)}};
 el.onpointermove=e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;pitch=Math.max(-.25,Math.min(1,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}};
@@ -206,16 +201,13 @@ u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};
 addEventListener('keydown',e=>{
   if(!playing||planDialog.open||wheel.dialog.open||drill.active)return;
   keys[e.key]=1;
-  if(e.key==='Shift')runButton.classList.add('held');
   if(e.key===' '){e.preventDefault();jump()}
 });
 addEventListener('keyup',e=>{
   keys[e.key]=0;
-  if(e.key==='Shift')runButton.classList.remove('held');
 });
 function releaseKeys(){
   for(const key in keys)keys[key]=0;
-  runButton.classList.remove('held');
 }
 addEventListener('blur',releaseKeys);
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
@@ -240,7 +232,7 @@ function movePlayer(x,y,dt){
   const magnitude=Math.max(1,Math.hypot(x,y));
   const dx=(x*Math.cos(yaw)+y*Math.sin(yaw))/magnitude;
   const dz=(-x*Math.sin(yaw)+y*Math.cos(yaw))/magnitude;
-  const target=runLocked||keys.Shift?1:0;
+  const target=jmag>=.92||keys.Shift?1:0;
   runBlend+=(target-runBlend)*(1-Math.exp(-14*dt));
   const distance=(5+3.5*runBlend)*dt;
   // Batasi jarak tiap uji tabrakan seperti saat berjalan pada frame terlama (50 ms).
@@ -319,7 +311,7 @@ const ring=new T.Mesh(new T.RingGeometry(.18,.34,18),new T.MeshBasicMaterial({co
 function showReact(g,mood){reactNpc=g;reactT=2.4;reactName.textContent=g.userData.nama;reactText.textContent=(mood==="marah"?marah:takut)[Math.floor(Math.random()*(mood==="marah"?marah:takut).length)];react.style.display="block"}
 function hitNpc(g,kind){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y),power=kind==="kick"?8.2:5.8;g.userData.combat={t:0,vx:fx*power,vz:fz*power,kind,landed:false};g.userData.npc&&(g.userData.npc.target=null,g.userData.npc.idle=3);const pos=g.position.clone();pos.y+=1.7*g.scale.y;burst(pos,kind==="kick"?0xff8a4a:0xffe08a);const word=wordSprite(kind==="kick"?"DOR!":"POW!",kind==="kick"?"#ffb347":"#fff4c2");word.position.copy(pos);word.position.y+=.35;showReact(g,Math.random()<.5?"marah":"takut");shake=kind==="kick"?.28:.18;hitfx.style.opacity=kind==="kick"?.85:.6}
 function findTarget(){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);let best=null,score=1e9;for(const g of people){if(!g.visible)continue;const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z,dist=Math.hypot(dx,dz);if(dist>3.4||dist<.05)continue;const align=(dx*fx+dz*fz)/dist;if(align<.15&&dist>1.35)continue;const s=dist-align;if(s<score){score=s;best=g}}return best}
-function doStrike(){if(!playing||strike)return;setDance(null);const kind=Math.random()<.5?"punch":"kick";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
+function doStrike(){if(!playing||strike)return;setDance(null);const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
 pb.onpointerdown=e=>{e.preventDefault();doStrike()};pb.onclick=e=>{if(!e.detail)doStrike()};
 function stepCombat(g,dt){const c=g.userData.combat;if(!c||c.t<0)return false;c.t+=dt;const fly=.42,down=1.15,up=.55;
 if(c.t<fly){const x=g.position.x+c.vx*dt,z=g.position.z+c.vz*dt;
