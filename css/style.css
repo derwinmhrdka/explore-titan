@@ -9,19 +9,6 @@ body:not(.play) :is(#j,#mapButton,.b){visibility:hidden}body.play #home,body:not
 #j{background:radial-gradient(#fff6,#2b241640);border:2px solid #fff9;box-shadow:0 8px 24px #0004}#k{background:linear-gradient(145deg,#f3d992,#a67c2e);box-shadow:0 4px 10px #0006}
 .b{background:linear-gradient(145deg,#4a3f2ce6,#1f1a12e6)!important;color:#ffe3a1!important;border:2px solid #e7c77a!important;box-shadow:0 8px 20px #0006,inset 0 2px 6px #fff3}.b:active,#d.on{transform:scale(.92);background:linear-gradient(145deg,#f3d992,#a67c2e)!important;color:#241c0d!important}
 #f{display:none;margin-bottom:270px;font-size:24px;font-weight:900}
-#run{
-  left:37px;right:auto;margin-bottom:139px;width:98px;height:46px;
-  display:flex;align-items:center;justify-content:center;gap:6px;
-  padding:6px;border-radius:24px;font:700 15px system-ui;cursor:pointer;
-}
-#run svg{width:25px;height:25px}
-#run[aria-pressed=true],#run.held{
-  background:linear-gradient(145deg,#ffe39a,#c99a43)!important;
-  color:#241c0d!important;border-color:#fff1c3!important;
-}
-@media(max-height:370px){
-  #run{left:164px;margin-bottom:36px}
-}
 #p{margin-bottom:180px}#p.on{background:linear-gradient(145deg,#f3d992,#a67c2e)!important;color:#241c0d!important}
 #hitfx{position:fixed;inset:0;pointer-events:none;z-index:7;opacity:0;background:radial-gradient(circle at 50% 55%,#fff8 0,#ffd36a33 28%,transparent 62%)}
 #react{display:none;position:fixed;transform:translate(-50%,-100%);max-width:210px;padding:8px 12px;border-radius:14px;background:#fff4e8;color:#2b2416;border:2px solid #c4452d;font-size:14px;text-align:center;pointer-events:none;z-index:4}
@@ -115,10 +102,8 @@ body.noui #concertView,body.watching :is(#j,#mapButton,.b){visibility:hidden}
 /* Susunan tombol kanan untuk jempol: loncat, pukul, sprint utama; emote kecil */
 .b{display:block}
 #u,#p,#s,#d,#f{margin:0;user-select:none;-webkit-user-select:none}
+#d{right:24px;bottom:calc(204px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
+#p{right:24px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
 #u{right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:84px;height:84px;padding:14px}
-#p{right:112px;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
-#s{right:24px;bottom:calc(120px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
-#d{right:112px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:9px}
 #f{display:none;right:28px;bottom:calc(204px + env(safe-area-inset-bottom,0px));width:60px;height:60px;padding:6px;font-size:20px}
-#s.on{background:linear-gradient(145deg,#f3d992,#a67c2e)!important;color:#241c0d!important}
-@media(max-width:340px){#j{left:12px}#u{right:10px;width:76px;height:76px}#p{right:94px;width:60px;height:60px}#s{right:16px;width:60px;height:60px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}#d{right:94px}}
+@media(max-width:340px){#j{left:12px}#u{right:10px;width:76px;height:76px}#p{right:16px;width:60px;height:60px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}#d{right:16px;width:60px;height:60px;bottom:calc(184px + env(safe-area-inset-bottom,0px))}}
