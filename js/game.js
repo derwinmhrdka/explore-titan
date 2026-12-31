@@ -177,6 +177,12 @@ const npcs=[
 // kontrol
 let yaw=0,pitch=.42,jh=0,vy=0,dance=null,danceTime=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
 const j=document.getElementById('j'),k=document.getElementById('k'),u=document.getElementById('u'),db=document.getElementById('d');
+const runButton=document.getElementById('run');
+let runLocked=false,runBlend=0;
+runButton.onclick=()=>{
+  runLocked=!runLocked;
+  runButton.setAttribute('aria-pressed',String(runLocked));
+};
 function stick(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;k.style.transform=`translate(${jx*35}px,${jy*35}px)`}
 let dragStick=null;
 j.onpointerdown=e=>{dragStick=e.pointerId;j.setPointerCapture(e.pointerId);stick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))stick(e)};
@@ -200,10 +206,18 @@ u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};
 addEventListener('keydown',e=>{
   if(!playing||planDialog.open||wheel.dialog.open||drill.active)return;
   keys[e.key]=1;
+  if(e.key==='Shift')runButton.classList.add('held');
   if(e.key===' '){e.preventDefault();jump()}
 });
-addEventListener('keyup',e=>keys[e.key]=0);
-addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
+addEventListener('keyup',e=>{
+  keys[e.key]=0;
+  if(e.key==='Shift')runButton.classList.remove('held');
+});
+function releaseKeys(){
+  for(const key in keys)keys[key]=0;
+  runButton.classList.remove('held');
+}
+addEventListener('blur',releaseKeys);
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d;
 const areas=[...ground.areas,[97.6,102.4,5,17.4],[88.6,111.4,-21.3,5.3]];
@@ -221,6 +235,27 @@ const hOf=(a,x,z)=>typeof a[4]=='function'?a[4](x,z):a[4];
 function walk(x,z,y,j=0){for(const a of zones){if(!inside(x,z,a[0],a[1],a[2],a[3]))continue;const h=hOf(a,x,z);if(Math.abs(h-y)<.6&&(a[5]||!obs.some(o=>inside(x,z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-h)<1&&!(o[5]&&j>=o[5]-.3))))return h}
 return y==0&&doors.some(d=>d.o>.7&&inside(x,z,d.x-2.2,d.x+2.2,d.z-.9,d.z+.9))?0:null}
 const free=(x,z)=>walk(x,z,0)===0;
+function movePlayer(x,y,dt){
+  if(dance)setDance(null);
+  const magnitude=Math.max(1,Math.hypot(x,y));
+  const dx=(x*Math.cos(yaw)+y*Math.sin(yaw))/magnitude;
+  const dz=(-x*Math.sin(yaw)+y*Math.cos(yaw))/magnitude;
+  const target=runLocked||keys.Shift?1:0;
+  runBlend+=(target-runBlend)*(1-Math.exp(-14*dt));
+  const distance=(5+3.5*runBlend)*dt;
+  // Batasi jarak tiap uji tabrakan seperti saat berjalan pada frame terlama (50 ms).
+  const steps=Math.max(1,Math.ceil(distance/.25));
+  const pos=P.position;
+  for(let i=0;i<steps;i++){
+    const nx=pos.x+dx*distance/steps,nz=pos.z+dz*distance/steps;
+    let h=walk(nx,pos.z,pos.y,jh);
+    if(h!==null){pos.x=nx;pos.y=h}
+    h=walk(pos.x,nz,pos.y,jh);
+    if(h!==null){pos.z=nz;pos.y=h}
+  }
+  P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));
+  t+=dt*(9+3*runBlend);
+}
 const fb=document.getElementById('f'),fx=document.getElementById('x');let near=null,ride=null;
 fb.onclick=()=>{if(near&&!ride){ride={l:near,t:0,done:false};setDance(null)}};
 const map=createMap();
@@ -258,7 +293,7 @@ const drillOpen=document.getElementById('drillOpen');
 function enterDrill(){
   if(!playing||P.position.x<80||ride||drill.active)return;
   setDance(null);
-  for(const key in keys)keys[key]=0;
+  releaseKeys();
   drag=null;
   if(dragStick!==null&&j.hasPointerCapture(dragStick))j.releasePointerCapture(dragStick);
   drill.open();
@@ -322,13 +357,14 @@ let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 if(!playing){builder.render(now);requestAnimationFrame(loop);return}
 if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
-let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15&&playing&&!ride&&!planDialog.open&&!wheel.dialog.open;
-if(move){if(dance)setDance(null);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
-let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
+const x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);
+const move=Math.hypot(x,y)>.15&&!ride&&!planDialog.open&&!wheel.dialog.open;
+if(move)movePlayer(x,y,dt);
+else{t=0;runBlend=0}
 vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 B.position.set(0,jh,0);B.rotation.set(0,0,0);
 torso.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
-walkPose(avatar,t,move?1:0);
+walkPose(avatar,t,move?1:0,runBlend);
 if(jh>sup+.05)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
 for(const npc of npcs)updateNpc(npc,now,dt);
 if(dance){

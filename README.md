@@ -4,6 +4,7 @@ Buka `index.html` di browser. Bisa tanpa internet.
 
 ## Kontrol
 - Joystick atau tombol panah: jalan
+- Tahan **Shift** sambil bergerak untuk berlari. Atau ketuk **Lari** di dekat joystick untuk mengaktifkan mode lari. Ketuk lagi untuk kembali berjalan.
 - Geser layar: putar kamera
 - Ketuk peta mini di kiri atas untuk membuka denah lantai dasar. Garis putus-putus menunjukkan jalan ke teater.
 - Tombol ikon atau spasi: loncat
