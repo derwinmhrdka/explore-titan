@@ -99,11 +99,11 @@ body.noui #concertView,body.watching :is(#j,#mapButton,.b){visibility:hidden}
   @keyframes wheelIn{from{opacity:0;transform:scale(.88)}}
 }
 
-/* Susunan tombol kanan untuk jempol: loncat, pukul, sprint utama; emote kecil */
+/* Layout tombol kanan mengikuti referensi: loncat di atas, emoji dan punch sejajar di bawah. */
 .b{display:block}
-#u,#p,#s,#d,#f{margin:0;user-select:none;-webkit-user-select:none}
-#d{right:24px;bottom:calc(204px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
-#p{right:24px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
-#u{right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:84px;height:84px;padding:14px}
+#u,#p,#d,#f{margin:0;user-select:none;-webkit-user-select:none}
+#u{right:24px;bottom:calc(180px + env(safe-area-inset-bottom,0px));width:76px;height:76px;padding:12px}
+#d{right:112px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:76px;height:76px;padding:12px}
+#p{right:24px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:76px;height:76px;padding:12px}
 #f{display:none;right:28px;bottom:calc(204px + env(safe-area-inset-bottom,0px));width:60px;height:60px;padding:6px;font-size:20px}
-@media(max-width:340px){#j{left:12px}#u{right:10px;width:76px;height:76px}#p{right:16px;width:60px;height:60px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}#d{right:16px;width:60px;height:60px;bottom:calc(184px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:340px){#j{left:12px}#u{right:16px;bottom:calc(160px + env(safe-area-inset-bottom,0px));width:64px;height:64px}#p{right:16px;width:64px;height:64px}#d{right:96px;width:64px;height:64px}}
