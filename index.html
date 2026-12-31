@@ -6,29 +6,101 @@
 <title>Explore Titan</title>
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/fire-drill.css">
+<link rel="stylesheet" href="css/builder.css">
 </head>
 <body>
-<div id="home" aria-hidden="true"></div>
-<h1>Explore Titan</h1>
-<div id="j" aria-label="Joystick"><div id="k"></div></div>
-<div id="menu">
-  <label class="menu-label" for="playerName">Nama pemain</label>
-  <input id="playerName" type="text" maxlength="20" autocomplete="off" placeholder="Nama pemain" aria-label="Nama pemain">
-  <b>Pilih karakter</b>
-  <div id="cs">
-    <button id="cprev" aria-label="Karakter sebelumnya">◀</button>
-    <b id="cn" aria-live="polite">Ival The Explorer</b>
-    <button id="cnext" aria-label="Karakter berikutnya">▶</button>
+<div id="home">
+  <canvas id="city" aria-hidden="true"></canvas>
+  <div id="studio">
+    <section id="preview" aria-label="Pratinjau karakter 3D">
+      <h1>Explore <span>Titan</span></h1>
+      <div id="stage">
+        <canvas id="podium" width="156" height="36" aria-hidden="true"></canvas>
+        <div id="model"></div>
+        <button id="turnLeft" aria-label="Putar ke kiri"><svg viewBox="0 0 12 18"><path d="M8 0h4v4H9v3H6v4h3v3h3v4H8v-2H5v-3H2v-2H0V7h2V5h3V2h3z"/></svg></button>
+        <button id="turnRight" aria-label="Putar ke kanan"><svg viewBox="0 0 12 18"><path d="M8 0h4v4H9v3H6v4h3v3h3v4H8v-2H5v-3H2v-2H0V7h2V5h3V2h3z"/></svg></button>
+      </div>
+      <div id="previewTools">
+        <span id="cn" aria-live="polite"></span>
+        <button id="zoom" title="Perbesar wajah" aria-label="Perbesar wajah" aria-pressed="false">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 0h8v2h2v2h2v8h-2v2h2v2h2v2h2v2h-4v-2h-2v-2h-2v-2H4v-2H2v-2H0V4h2V2h2zm0 3v1H3v6h1v1h7v-1h2V4h-2V3z"/><path d="M5 6h6v2H5z"/><path id="zoomPlus" d="M7 4h2v6H7z"/></svg>
+        </button>
+      </div>
+    </section>
+    <section id="menu" aria-labelledby="builderTitle">
+      <header>
+        <h2 id="builderTitle">Buat Karakter</h2>
+        <button id="resetLook" title="Kembali ke preset" aria-label="Atur ulang ke preset">
+          <svg viewBox="0 0 18 18"><path d="M0 1h2v3h2V2h3V1h6v2h3v3h2v7h-2v3h-3v2H5v-2H3v-3h3v2h6v-2h2v-2h1V7h-2V5h-2V4H7v1H5v2h3v2H0z"/></svg>
+        </button>
+      </header>
+      <div class="nameField">
+        <label for="playerName">Nama pemain</label>
+        <input id="playerName" type="text" maxlength="20" autocomplete="off" placeholder="Nama pemain" spellcheck="false">
+        <button id="randomLook" title="Acak penampilan" aria-label="Acak penampilan">
+          <svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 1h14v2h2v14h-2v2H3v-2H1V3h2zm1 3v3h3V4zm9 0v3h3V4zM8.5 8.5v3h3v-3zM4 13v3h3v-3zm9 0v3h3v-3z"/></svg>
+        </button>
+      </div>
+      <div id="categories" role="group" aria-label="Kategori">
+        <button data-tab="preset" aria-pressed="true">
+          <svg viewBox="0 0 20 20"><path fill="#f48e42" d="M8 2h4v4h2v2h5v4h-3v2h-2v5h-3v-2H9v2H5v-6H3v-2H1V7h6z"/><path fill="#ffdf61" d="M9 1h2v3h2v3h6v2h-2v2h-3v3h1v3h-3v-2H8v2H5v-3h1v-3H3V9H1V7h6V4h2z"/><path fill="#fff5bb" d="M9 5h2v3H9zM5 8h4v2H5z"/></svg>
+          Preset
+        </button>
+        <button data-tab="face">
+          <svg viewBox="0 0 20 20"><path fill="#d87a60" d="M3 4h14v4h2v5h-2v3h-2v2H5v-2H3v-3H1V8h2z"/><path fill="#ffc796" d="M3 4h13v11H5v-2H3z"/><path fill="#764537" d="M2 8V3h2V1h11v2h3v5h-3V5H8v2H5v1z"/><path fill="#412741" d="M5 9h2v3H5zm7 0h2v3h-2zm-4 4h3v1H8z"/></svg>
+          Wajah
+        </button>
+        <button data-tab="hair">
+          <svg viewBox="0 0 20 20"><path fill="#ad5a3c" d="M1 16V7h2V4h3V2h7V1h3v3h2v3h2v6h-2v4h-2v-5h-2V9h-2v2H8V9H6v3H4v4z"/><path fill="#ee9959" d="M1 11V7h2V4h3V2h7V1h3v3h2v3h-5V6h-3v2H6v2H3v1z"/><path fill="#ffdf91" d="M4 6h2V4h5v2H7v1H4z"/></svg>
+          Rambut
+        </button>
+        <button data-tab="shirt">
+          <svg viewBox="0 0 20 20"><path fill="#5183d5" d="M0 6h2V4h3V2h2v2h6V2h3v2h2v2h2v5h-4v7H4v-7H0z"/><path fill="#8ad9ff" d="M0 6h2V4h3V2h2v3h6V2h3v2h2v2h2v3h-5v7H5V9H0z"/><path fill="#f1ffff" d="M3 5h3v2H3z"/></svg>
+          Baju
+        </button>
+        <button data-tab="body">
+          <svg viewBox="0 0 20 20"><path fill="#64e0c4" d="M8 0h5v5H8zM4 7h13v7h-2V9h-1v10h-3v-6h-1v6H7V9H6v5H4z"/><path fill="#b5ffdd" d="M8 0h4v2H8zM4 7h12v2H4z"/></svg>
+          Tubuh
+        </button>
+      </div>
+      <div id="options">
+        <div id="preset" class="choices"></div>
+        <div id="face" hidden>
+          <div class="choices"></div>
+          <div class="photoActions">
+            <input id="photoFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button id="uploadFace"><svg viewBox="0 0 16 16"><path d="M7 0h2v2h2v2h2v2h-3v5H6V6H3V4h2V2h2zM0 10h2v4h12v-4h2v6H0z"/></svg>Unggah foto</button>
+            <button id="editCrop" hidden>Potong ulang</button>
+            <button id="clearPhoto" hidden>Hapus</button>
+          </div>
+          <small id="photoStatus" role="status">Foto hanya dipakai di sesi ini.</small>
+        </div>
+        <div id="hair" hidden><div class="choices"></div><div class="palette" aria-label="Warna rambut"></div></div>
+        <div id="shirt" hidden><div class="choices"></div><div class="palette" aria-label="Warna baju"></div></div>
+        <div id="body" hidden>
+          <label for="height">Tinggi badan <output for="height" id="heightValue"></output></label>
+          <input id="height" type="range" min="145" max="195" step="1" value="170">
+          <div class="sizes"><button data-height="150">150 cm</button><button data-height="170">170 cm</button><button data-height="190">190 cm</button></div>
+          <div class="palette" aria-label="Warna kulit"></div>
+        </div>
+      </div>
+      <footer>
+        <button id="play"><svg viewBox="0 0 14 16"><path d="M0 0h3v2h3v2h3v2h3v1h2v2h-2v1H9v2H6v2H3v2H0z"/></svg>Play</button>
+        <button id="drillShortcut" title="Fire Drill di lantai 11"><img src="assets/fire.svg" alt="">Fire Drill</button>
+      </footer>
+    </section>
   </div>
-  <b class="menu-label">Pilih kostum</b>
-  <div id="ks">
-    <button id="prev" aria-label="Kostum sebelumnya">◀</button>
-    <b id="kn" aria-live="polite">Default</b>
-    <button id="next" aria-label="Kostum berikutnya">▶</button>
-  </div>
-  <button id="play">▶ Play</button>
-  <button id="drillShortcut"><img src="assets/fire.svg" alt="">Fire Drill <span>Lt. 11</span></button>
 </div>
+<dialog id="cropDialog" aria-labelledby="cropTitle">
+  <h2 id="cropTitle">Potong Foto</h2>
+  <p>Geser foto agar wajah berada di tengah.</p>
+  <canvas id="cropArea" tabindex="0" width="488" height="520" aria-label="Geser foto atau gunakan tombol panah"></canvas>
+  <label for="cropZoom">Perbesar <output id="scaleValue" for="cropZoom"></output></label>
+  <input type="range" id="cropZoom" min="100" max="500" step="1" value="100">
+  <footer><button id="cancelCrop">Batal</button><button id="applyCrop">Pakai foto</button></footer>
+</dialog>
+<h1 id="gameTitle">Explore Titan</h1>
+<div id="j" aria-label="Joystick"><div id="k"></div></div>
 <button id="drillOpen" hidden><img src="assets/fire.svg" alt="">Fire Drill</button>
 <dialog id="drill" aria-label="Fire Drill">
   <canvas id="stairs" aria-label="Turun tangga otomatis. Hindari orang dengan panah kiri dan kanan atau A dan D."></canvas>
@@ -113,6 +185,8 @@
 <script src="js/npc.js"></script>
 <script src="js/fire-drill-art.js"></script>
 <script src="js/fire-drill.js"></script>
+<script src="js/studio-art.js"></script>
+<script src="js/builder.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

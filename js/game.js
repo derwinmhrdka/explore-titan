@@ -1,4 +1,4 @@
-const T=THREE,R=new T.WebGLRenderer({antialias:true});let pr=Math.min(devicePixelRatio,1.5);R.setPixelRatio(pr);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.78;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
+const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});let pr=Math.min(devicePixelRatio,1.5);R.setPixelRatio(pr);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.78;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;document.body.appendChild(R.domElement);
 const S=new T.Scene();const col=c=>new T.Color(c).convertSRGBToLinear();S.fog=new T.FogExp2(col(0xe8d9c0),.012);
 const sunDir=new T.Vector3(6,14,9).normalize();
 const sky=new T.Mesh(new T.SphereGeometry(90,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{s:{value:sunDir}},
@@ -8,7 +8,7 @@ fragmentShader:'uniform vec3 s;varying vec3 v;void main(){vec3 n=normalize(v);ve
 {const e=new T.Scene();e.add(sky.clone());const pm=new T.PMREMGenerator(R);for(let i=0;i<6;i++){const m=new T.Mesh(new T.PlaneGeometry(14,5),new T.MeshBasicMaterial({color:new T.Color(1.15,.95,.72),side:T.DoubleSide}));const a=i*1.047;m.position.set(Math.sin(a)*30,9,Math.cos(a)*30);m.lookAt(0,0,0);e.add(m)}S.environment=pm.fromScene(e,.03).texture;pm.dispose()}
 const C=new T.PerspectiveCamera(60,1,.1,200);
 const sat=v=>Math.max(0,Math.min(1,v));
-function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=60+18*sat((1-C.aspect)*2);C.updateProjectionMatrix()}addEventListener('resize',size);size();
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=60+18*sat((1-C.aspect)*2);C.updateProjectionMatrix()}addEventListener('resize',()=>{if(playing)size()});
 S.add(new T.HemisphereLight(col(0xdce9ff),col(0x76604b),.62));S.add(new T.AmbientLight(col(0xffffff),.12));const sun=new T.DirectionalLight(col(0xffe6bd),1.15);sun.castShadow=true;
 const ss=innerWidth>900?2048:1024;sun.shadow.mapSize.set(ss,ss);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:45});sun.shadow.bias=-.00035;sun.shadow.normalBias=.025;S.add(sun,sun.target);
 // tekstur PBR prosedural
@@ -143,9 +143,20 @@ for(let i=0;i<5;i++){box(.6,.08,.6,0xffffff,0,1.36,-1.5+i*.75,rk);box(.35,.28,.3
 const rt=new T.Group();rt.position.set(.97,3.9,0);rt.rotation.y=H;rk.add(rt);text(rt,'RAKUNI',3.6,1,0,0,0,'#fff','#b3261e');
 // karakter
 const P=new T.Group();S.add(P);
-function loadFace(url){const t=new T.TextureLoader().load(url);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
-const face=loadFace("assets/ival_face.jpg");
-const faceAmru=loadFace("assets/amru_face.jpg"),faceRizky=loadFace("assets/rizky_face.jpg");
+const portraits=Array.from({length:3},()=>{
+  const texture=new T.Texture();
+  texture.encoding=T.sRGBEncoding;
+  texture.anisotropy=4;
+  return texture;
+});
+const [face,faceAmru,faceRizky]=portraits;
+function loadPortraits(urls){
+  const loader=new T.ImageLoader(new T.LoadingManager(builder.thumbnails));
+  urls.forEach((url,i)=>{
+    const texture=portraits[i];
+    loader.load(url,image=>{texture.image=image;texture.needsUpdate=true});
+  });
+}
 const avatar=createAvatar(face);
 const {body:B,torso,head:Hd,arms,fore,legs}=avatar;
 P.add(B);
@@ -219,38 +230,28 @@ cam.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" strok
 cam.onclick=()=>{const off=document.body.classList.toggle('noui');tag.visible=!off;cam.blur()};
 // menu, identitas pemain, karakter, dan kostum
 let playing=false;
-const playerName=document.getElementById("playerName");const characters=[{name:"Ival The Explorer",face,shirt:0xaad5f5,pose:0},{name:"King Amru All Rounder",face:faceAmru,shirt:0x168da5,pose:1},{name:"Rizky The Jomokers",face:faceRizky,shirt:0x8cbce0,pose:2}];let characterIndex=0;
-function updateTag(){const value=playerName.value.trim()||characters[characterIndex].name;tagCtx.clearRect(0,0,512,80);tagCtx.fillStyle="#2b2416d9";tagCtx.fillRect(0,0,512,80);tagCtx.fillStyle="#fff";tagCtx.font="bold 36px system-ui";tagCtx.textAlign="center";tagCtx.textBaseline="middle";let size=36;while(tagCtx.measureText(value).width>480&&size>20){size-=2;tagCtx.font="bold "+size+"px system-ui"}tagCtx.fillText(value,256,41);tagTexture.needsUpdate=true}
-function selectCharacter(step){
-  characterIndex=(characterIndex+step+characters.length)%characters.length;
-  document.getElementById('cn').textContent=characters[characterIndex].name;
-  pakai(0);updateTag();
-}
-document.getElementById("cprev").onclick=()=>selectCharacter(-1);document.getElementById("cnext").onclick=()=>selectCharacter(1);playerName.addEventListener("input",updateTag);
-const kostum=['Default','Kantor','Safari','Baju Renang'];
-let ki=0;
-function pakai(step){
-  ki=(ki+step+kostum.length)%kostum.length;
-  avatar.dress(characters[characterIndex],kostum[ki]);
-  document.getElementById('kn').textContent=kostum[ki];
-}
-pakai(0);updateTag();document.getElementById('prev').onclick=()=>pakai(-1);document.getElementById('next').onclick=()=>pakai(1);
-addEventListener('keydown',e=>{if(!playing&&(e.key=='ArrowLeft'||e.key=='ArrowRight'))pakai(e.key=='ArrowLeft'?-1:1)});
-// Tempatkan seluruh pratinjau di ruang kosong di samping atau di atas menu.
-const menu=document.getElementById('menu');
-function framePreview(){
-  if(playing)return;
-  const rect=menu.getBoundingClientRect(),side=rect.left>innerWidth*.4;
-  const top=76,bottom=side?innerHeight-24:rect.top-8;
-  const height=Math.max(96,Math.min(bottom-top,side?rect.left*1.7:innerWidth*1.36));
-  C.zoom=height/innerHeight*2*5.2*Math.tan(C.fov*Math.PI/360)/4.18;
-  C.setViewOffset(innerWidth,innerHeight,side?(innerWidth-rect.left)/2:0,(innerHeight-top-bottom)/2,innerWidth,innerHeight);
-}
-new ResizeObserver(framePreview).observe(menu);
-addEventListener('resize',framePreview);
-framePreview();
+const characters=[
+  {name:"Ival The Explorer",face,shirt:0xaad5f5},
+  {name:"King Amru All Rounder",face:faceAmru,shirt:0x168da5},
+  {name:"Rizky The Jomokers",face:faceRizky,shirt:0x8cbce0}
+];
+const builder=createBuilder(avatar,characters);
+if(location.protocol==='file:'){
+  // WebGL tidak bisa memakai JPG dari file:// secara langsung di Chrome.
+  const script=document.createElement('script');
+  script.src='js/offline-faces.js';
+  document.head.appendChild(script);
+}else loadPortraits(['assets/ival_face.jpg','assets/amru_face.jpg','assets/rizky_face.jpg']);
 const concert=createConcert();
-function play(){playing=true;C.clearViewOffset();C.zoom=1;size();concert.start(characterIndex);yaw=0;pitch=.42;document.body.classList.add('play')}
+function play(){
+  const {name,characterIndex}=builder.finish();
+  tagCtx.fillStyle="#2b2416d9";tagCtx.fillRect(0,0,512,80);
+  tagCtx.fillStyle="#fff";tagCtx.font="bold 36px system-ui";
+  tagCtx.textAlign="center";tagCtx.textBaseline="middle";
+  tagCtx.fillText(name,256,41,480);tagTexture.needsUpdate=true;
+  playing=true;size();concert.start(characterIndex);yaw=0;pitch=.42;
+  document.body.classList.add('play');
+}
 document.getElementById('play').onclick=play;
 const drill=createFireDrill();
 const drillOpen=document.getElementById('drillOpen');
@@ -319,6 +320,7 @@ const dalam=S.children.filter(o=>o!==P&&o!==sky&&o!==gedung&&o!==sun&&o!==sun.ta
 for(const o of dalam)o.userData.v=o.visible;
 let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
+if(!playing){builder.render(now);requestAnimationFrame(loop);return}
 if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15&&playing&&!ride&&!planDialog.open&&!wheel.dialog.open;
 if(move){if(dance)setDance(null);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
@@ -329,20 +331,12 @@ torso.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
 walkPose(avatar,t,move?1:0);
 if(jh>sup+.05)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
 for(const npc of npcs)updateNpc(npc,now,dt);
-if(!playing){
-  const phase=now*.001,pose=characters[characterIndex].pose;
-  torso.rotation.y=.22*Math.sin(phase*.85);
-  Hd.rotation.y=-torso.rotation.y*.65;
-  Hd.rotation.z=.04*Math.sin(phase*1.7);
-  if(pose===1){arms[0].rotation.z=-1.12;fore[0].rotation.z=-1.28+Math.sin(phase*3)*.28}
-  if(pose===2){arms[0].rotation.z=-.5;arms[1].rotation.z=.5;fore[0].rotation.z=1.1;fore[1].rotation.z=-1.1}
-}
 if(dance){
   danceTime+=dt;
   animateDance(avatar,dance,danceTime);
 }
 if(strike){strike.t+=dt;const k=Math.sin(Math.min(1,strike.t/.28)*Math.PI);if(strike.kind==="punch"){arms[1].rotation.set(-1.55*k,0,-.15);fore[1].rotation.x=-.55*k;B.rotation.y=.12*k}else{legs[1].rotation.set(-1.45*k,0,.08);B.rotation.x=-.18*k;arms[0].rotation.z=.35*k}if(strike.t>.42){strike=null;pb.classList.remove("on")}}
-sh.position.y=sup+.02;sh.scale.setScalar(Math.max(.5,1-(jh-sup)*.2));tag.position.y=3.8+jh;
+sh.position.y=sup+.02;sh.scale.setScalar(Math.max(.5,1-(jh-sup)*.2));tag.position.y=2.64*B.scale.y+1.26+jh;
 // Tarik kamera sedikit di foyer dan auditorium agar pintu dan panggung terlihat.
 const wide=P.position.x<50?sat((P.position.x-14)/8)*sat((21-P.position.z)/3):0;
 const portrait=sat((1-C.aspect)*2);
@@ -353,11 +347,7 @@ const cameraY=P.position.y+Math.max(.4,2.2+radius*Math.sin(tilt));
 C.position.set(P.position.x+Math.sin(yaw)*d,Math.min(ceiling,cameraY),P.position.z+Math.cos(yaw)*d);
 if(shake>0){C.position.x+=(Math.random()-.5)*shake;C.position.y+=(Math.random()-.5)*shake*.6;shake=Math.max(0,shake-dt*1.1)}
 C.lookAt(P.position.x,P.position.y+2.1+jh*.3,P.position.z);
-if(!playing){
-  C.position.set(P.position.x,2.27,P.position.z-5.2);
-  C.lookAt(P.position.x,1.89,P.position.z);
-}
-if(playing)concert.camera(move);
+concert.camera(move);
 sky.position.copy(C.position);sun.target.position.copy(P.position);sun.position.copy(P.position).addScaledVector(sunDir,20);
 for(let i=0;i<N*3;i+=3){dp[i]+=Math.sin(now*.0004+i)*.002;dp[i+1]+=dt*.08;if(dp[i+1]>7)dp[i+1]=0}dg.attributes.position.needsUpdate=true;
 fc++;ft+=dt;if(ft>3){if(fc/ft<40&&pr>1){pr=1;R.setPixelRatio(pr);size()}fc=ft=0}
@@ -375,6 +365,6 @@ for(const o of dalam)if(gedung.visible)o.visible=false;else if(!wallSet.has(o))o
 bot.visible=(P.position.z-20)*(C.position.z-20)>0;
 ground.theater.interior.visible=!gedung.visible&&P.position.x>10&&P.position.x<50;
 ground.theater.screen.visible=C.position.z>-43.7;
-if(playing)concert.update(now,dt);
+concert.update(now,dt);
 bubble(dt);stepFx(dt);R.render(S,C);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);

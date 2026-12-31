@@ -1,15 +1,23 @@
 // Wajah piksel untuk pengunjung dan petugas. Tekstur foto tetap khusus pemain.
-function npcFace(longHair,guard){
+function npcFace(longHair,guard,skinColor,wink=false){
   return canvasTex(128,128,g=>{
     function rect(color,x,y,w,h){
       g.fillStyle=color;g.fillRect(x,y,w,h);
     }
     const ink='#2a1d1b';
-    rect('#d49b77',0,0,128,128);
-    rect('#c08564',0,116,128,12);
-    rect('#e2a980',8,22,112,77);
+    if(skinColor!==undefined){
+      const skin=new T.Color(skinColor);
+      rect(skin.getStyle(),0,0,128,128);
+      rect(skin.multiplyScalar(.85).getStyle(),0,116,128,12);
+      rect(skin.multiplyScalar(1.3).getStyle(),8,22,112,77);
+    }else{
+      rect('#d49b77',0,0,128,128);
+      rect('#c08564',0,116,128,12);
+      rect('#e2a980',8,22,112,77);
+    }
     for(const x of [21,79]){
       rect(ink,x-2,40,32,6);
+      if(wink&&x===79){rect(ink,x,57,28,6);continue}
       rect('#fff2d9',x,52,28,16);
       rect(ink,x+6,50,16,20);
       rect('#fff',x+9,52,5,6);

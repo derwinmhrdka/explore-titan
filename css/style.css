@@ -4,10 +4,8 @@ canvas{display:block}#x{z-index:5}h1{position:fixed;left:0;right:0;top:calc(12px
 #j{left:24px;width:120px;height:120px;border-radius:50%;background:#fff9;border:3px solid #a8894a}
 #k{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#a8894a;pointer-events:none}
 .b{right:22px;width:76px;height:76px;padding:12px;border-radius:50%;border:3px solid #a8894a;background:#fffaf0;color:#3a2f1c;touch-action:none}.b svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#d{margin-bottom:90px}#d.on{background:#a8894a;color:#fff}body.play h1{animation:hi .6s 3s forwards}
-body:not(.play) :is(#j,#mapButton,.b){visibility:hidden}body.play #menu{display:none}
-#menu{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;padding:14px;border-radius:22px;background:#1f1a12e6;border:2px solid #e7c77a;color:#ffe3a1;text-align:center}
-#ks{display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:20px}#menu button{padding:12px;border-radius:12px;border:2px solid #e7c77a66;background:#fff1;color:#ffe3a1;font-weight:700;font-size:15px}
-#ks button{width:56px}#menu #play{width:100%;font-size:22px;background:linear-gradient(145deg,#f3d992,#a67c2e);color:#241c0d}@keyframes hi{to{opacity:0;visibility:hidden}}
+body:not(.play) :is(#j,#mapButton,.b){visibility:hidden}body.play #home,body:not(.play) #gameTitle{display:none}
+@keyframes hi{to{opacity:0;visibility:hidden}}
 #j{background:radial-gradient(#fff6,#2b241640);border:2px solid #fff9;box-shadow:0 8px 24px #0004}#k{background:linear-gradient(145deg,#f3d992,#a67c2e);box-shadow:0 4px 10px #0006}
 .b{background:linear-gradient(145deg,#4a3f2ce6,#1f1a12e6)!important;color:#ffe3a1!important;border:2px solid #e7c77a!important;box-shadow:0 8px 20px #0006,inset 0 2px 6px #fff3}.b:active,#d.on{transform:scale(.92);background:linear-gradient(145deg,#f3d992,#a67c2e)!important;color:#241c0d!important}
 #f{display:none;margin-bottom:270px;font-size:24px;font-weight:900}
@@ -38,25 +36,8 @@ body.noui #cam{opacity:0;transition:opacity .3s 1.2s}
 #bub b{display:block;color:#9e1b25}
 body.noui #bub{visibility:hidden}
 
-#menu{z-index:10;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px));overflow:auto;box-sizing:border-box}#cs,#ks{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:clamp(15px,4vw,19px)}#cs b,#ks b{flex:1;min-width:0;text-align:center}#cs button,#ks button{flex:0 0 48px;padding:10px}#playerName{box-sizing:border-box;width:100%;margin:7px 0 10px;padding:12px 14px;border:1px solid #e7c77a88;border-radius:12px;background:#fff;color:#2b2416;font:600 16px system-ui;outline:none;touch-action:manipulation}#playerName:focus{border-color:#f3d992;box-shadow:0 0 0 2px #f3d99255}.menu-label{display:block;margin-top:4px}
 
 @font-face{font-family:"Press Start 2P";src:url("fonts/PressStart2P-Regular.ttf") format("truetype");font-display:swap}
-#home{display:none}
-body:not(.play) #home{display:block;position:fixed;inset:0;z-index:1;pointer-events:none;background:
-  radial-gradient(circle at 50% 18%,#3a2a14aa 0 18%,transparent 42%),
-  repeating-linear-gradient(0deg,#0000 0 3px,#140e0888 3px 4px),
-  repeating-linear-gradient(90deg,#0000 0 3px,#140e0844 3px 4px);
-box-shadow:inset 0 0 0 8px #1a1208,inset 0 0 0 12px #e7c77a,inset 0 0 0 16px #3a2a14}
-body:not(.play) h1{z-index:8;font-family:"Press Start 2P",monospace;font-size:clamp(14px,4.4vw,22px);letter-spacing:1px;color:#ffe3a1;text-shadow:4px 4px 0 #1a1208,0 0 0 #e7c77a;padding-top:18px}
-body:not(.play) #menu{font-family:"Press Start 2P",monospace;border-radius:0;border:4px solid #e7c77a;background:#1a1208f2;box-shadow:8px 8px 0 #0b0804,inset 0 0 0 4px #3a2a14;color:#ffe3a1;padding:16px 14px 14px}
-body:not(.play) #menu>b,body:not(.play) .menu-label{font-size:9px;letter-spacing:.4px;line-height:1.7}
-body:not(.play) #menu button{border-radius:0;border:3px solid #e7c77a;background:#2b2114;color:#ffe3a1;box-shadow:4px 4px 0 #0b0804;font-family:"Press Start 2P",monospace;font-size:10px}
-body:not(.play) #menu button:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #0b0804}
-body:not(.play) #cs b,body:not(.play) #ks b{font-size:9px;line-height:1.55;padding:0 4px}
-body:not(.play) #cs button,body:not(.play) #ks button{flex-basis:44px;padding:10px 0;font-size:12px}
-body:not(.play) #playerName{border-radius:0;border:3px solid #e7c77a;background:#fff8e8;color:#1a1208;font:12px/1.4 "Press Start 2P",monospace;box-shadow:4px 4px 0 #0b0804;margin:8px 0 12px}
-body:not(.play) #playerName:focus{border-color:#fff1b0;box-shadow:4px 4px 0 #0b0804,0 0 0 3px #e7c77a88}
-body:not(.play) #menu #play{font-size:14px;letter-spacing:1px;background:#e7c77a;color:#1a1208;border-color:#fff1b0;box-shadow:4px 4px 0 #8a6230}
 body:not(.play) #react{display:none!important}
 #concertAudio{right:72px;cursor:pointer}
 #concertAudio svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -65,22 +46,6 @@ body:not(.play) #react{display:none!important}
 #concertView{right:132px;width:auto;border-radius:24px;padding:0 14px;font:bold 14px system-ui;cursor:pointer}
 body.noui #concertView,body.watching :is(#j,#mapButton,.b){visibility:hidden}
 @media(max-width:340px){#concertView{right:12px;top:calc(70px + env(safe-area-inset-top,0px))}}
-
-/* Jaga pratinjau karakter tetap utuh di samping atau di atas menu. */
-body:not(.play) #home{
-  background:radial-gradient(ellipse at 50% 38%,transparent 12%,#1a120850 98%),
-    repeating-linear-gradient(0deg,transparent 0 3px,#140e081c 3px 4px);
-}
-@media (min-width:760px), (min-aspect-ratio:6/5){
-  body:not(.play) #menu{left:auto;right:5%;bottom:50%;transform:translateY(50%);width:47%;max-height:calc(100dvh - 48px)}
-}
-@media (max-height:670px){
-  body:not(.play) #menu{padding:8px 12px}
-  body:not(.play) #playerName{padding:8px;margin:4px 0}
-  body:not(.play) #cs,body:not(.play) #ks{margin:4px 0}
-  body:not(.play) #cs button,body:not(.play) #ks button{padding:7px 0}
-  body:not(.play) #play{padding:9px}
-}
 
 /* Delapan sektor mengelilingi tombol tutup atau berhenti. */
 #d{cursor:pointer}

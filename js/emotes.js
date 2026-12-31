@@ -87,7 +87,7 @@ function animateDance(avatar,dance,time){
       break;
   }
   body.position.x=sway;
-  body.position.y-=drop;
+  body.position.y-=drop*body.scale.y;
   for(let i=0;i<2;i++){
     const s=i?1:-1,up=Math.max(0,s*q),down=Math.max(0,-s*q);
     const arm=arms[i].rotation,elbow=fore[i].rotation;

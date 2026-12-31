@@ -59,17 +59,42 @@ function createAvatar(face){
   const legLength=.672,body=new T.Group(),hipHeight=1.5,torso=joint(body,0,hipHeight,0);
   const head=joint(torso,0,1.14,0),arms=[],fore=[],legs=[],knees=[],ankles=[];
   const dressed=[],collars=[],street=[],office=[],safari=[],swim=[];
-  const hair=0x211c20,sk=mat(0xc58d6c);
+  const sk=new T.MeshStandardMaterial({color:col(0xc58d6c),roughness:.85,envMapIntensity:.28});
   const portrait=new T.MeshBasicMaterial({map:face,color:0xeeeeee,toneMapped:false});
   box(.61,.65,.57,[sk,sk,sk,sk,portrait,sk],0,.35,0,head);
-  box(.65,.135,.62,hair,0,.71,-.01,head);
-  box(.64,.48,.08,hair,0,.435,-.27,head);
-  for(const s of [-1,1]){
-    box(.038,.265,.52,hair,s*.312,.534,-.037,head);
-    box(.052,.15,.1,sk,s*.32,.303,.001,head);
-  }
-  for(const [x,y,w,h,r] of [[-.212,.64,.215,.115,.18],[0,.665,.25,.108,-.25],[.205,.655,.22,.112,-.12]]){
-    box(w,h,.1,hair,x,y,.267,head).rotation.z=r;
+  for(const s of [-1,1])box(.052,.15,.1,sk,s*.32,.303,.001,head);
+
+  // Bangun tiap gaya sekali, hanya saat pertama dipilih oleh karakter ini.
+  const hair=new T.MeshStandardMaterial({roughness:.88,envMapIntensity:.28}),styles=new Map();
+  function styleHair(style,color){
+    hair.color.copy(col(color));
+    for(const [id,group] of styles)group.visible=id===style;
+    if(styles.has(style)||style==='Botak')return;
+    const group=joint(head,0,0,0);
+    styles.set(style,group);
+    const lock=(w,h,d,x,y,z,r=0)=>box(w,h,d,hair,x,y,z,group).rotation.z=r;
+    const short=style==='Cepak',bob=style==='Bob';
+    lock(.65,short?.072:.135,.62,0,short?.682:.71,-.01);
+    lock(.64,bob?.87:.48,.1,0,bob?.25:.435,-.276);
+    for(const s of [-1,1]){
+      lock(.045,short?.17:.265,.52,s*.312,short?.58:.534,-.037);
+      if(bob){
+        lock(.11,.72,.56,s*.336,.35,-.016);
+        lock(.08,.47,.11,s*.315,.365,.268,s*.05);
+      }
+    }
+    if(style==='Cepol'){
+      lock(.38,.255,.39,0,.874,-.107,.08);
+      lock(.28,.092,.29,0,.986,-.107,-.08);
+      lock(.42,.111,.14,-.13,.656,.255,.19);
+      lock(.244,.12,.14,.186,.64,.253,-.32);
+    }else if(style==='Jambul'){
+      for(let i=0;i<4;i++)lock(.167,.212+i*.033,.36,-.228+i*.15,.758+i*.016,.158,-.39);
+    }else if(!short){
+      for(const [x,y,w,h,r] of [[-.212,.64,.215,.115,.18],[0,.665,.25,.108,-.25],[.205,.655,.22,.112,-.12]]){
+        lock(w,h,.1,x,y,.267,r);
+      }
+    }
   }
   avatarShape(torso,skin,[[.93,.37,.32],[1.1,.245,.265],[1.26,.25,.29]]);
   swim.push(avatarShape(torso,skin,[
@@ -148,9 +173,26 @@ function createAvatar(face){
     dressed.push(box(.16,.035,.031,0x354963,0,-.008,.254,ankle));
   }
   scarf.visible=false;
+  let jacket;
   function dress(character,costume){
+    const {hairStyle='Klasik',hairColor=0x211c20,skinColor=0xc58d6c}=character;
+    styleHair(hairStyle,hairColor);
+    skin.color.copy(col(skinColor));
+    sk.color.copy(skin.color);
+    if(!jacket&&costume==='Jaket'){
+      jacket=[avatarShape(torso,navy,[[.96,.84,.54,-.08],[1.15,.79,.6,-.104],[1.24,.62,.58,-.124]])];
+      for(const s of [-1,1]){
+        jacket.push(box(.025,.31,.03,0xffffff,s*.121,.87,.271,torso));
+        const pocket=box(.22,.132,.042,0x1c2433,s*.176,.206,.234,torso);
+        pocket.rotation.y=s*.39;
+        jacket.push(pocket);
+      }
+      for(const elbow of fore)jacket.push(avatarShape(elbow,tee,[[-.434,.19,.19],[-.37,.224,.223],[-.12,.255,.27],[.08,.25,.27]]));
+      for(const arm of arms)jacket.push(avatarShape(arm,tee,[[-.56,.25,.27],[-.3,.278,.29]]));
+    }
+    if(jacket)for(const part of jacket)part.visible=costume==='Jaket';
     portrait.map=character.face;
-    tee.color.copy(col(costume==='Safari'?0xc2ac82:character.shirt));
+    tee.color.copy(col(character.shirt??0xc2ac82));
     pants.color.copy(col(costume==='Safari'?0x897758:costume==='Security'?0x1d2535:costume==='Kantor'?0x24262e:0x405b7b));
     white.color.copy(col(costume==='Security'?0x222127:0xfaf4e7));
     for(const part of dressed)part.visible=costume!=='Baju Renang';
@@ -181,7 +223,7 @@ function walkPose(avatar,time,amount){
   const {body,torso,arms,fore}=avatar;
   const stride=Math.sin(time)*amount;
   const drop=(.012+.094*stride*stride)*amount;
-  body.position.y-=drop;
+  body.position.y-=drop*body.scale.y;
   torso.rotation.y=-.125*stride;
   for(let i=0;i<2;i++){
     const s=i?1:-1,lift=Math.max(0,s*Math.cos(time))*amount;

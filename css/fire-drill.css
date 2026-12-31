@@ -1,12 +1,8 @@
 #drillShortcut img,#drillOpen img,#drillHud img{width:18px;image-rendering:pixelated}
-body:not(.play) #menu #drillShortcut,#drillOpen:not([hidden]){
+#drillOpen:not([hidden]){
   display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;
   background:#461e1a;border:2px solid #fa9654;color:#fff4d7;
 }
-body:not(.play) #menu #drillShortcut{
-  width:100%;padding:6px;margin-top:12px;font-size:11px;
-}
-#drillShortcut span{font-size:8px;color:#ffb776}
 #drillOpen{
   position:fixed;right:72px;top:calc(12px + env(safe-area-inset-top));height:48px;
   padding:0 14px;border-radius:24px;font:bold 14px system-ui;box-shadow:0 4px 12px #20151855;
