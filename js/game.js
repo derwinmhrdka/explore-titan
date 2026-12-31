@@ -204,6 +204,20 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>keys[e.key]=0);
 addEventListener('blur',()=>{for(const i in keys)keys[i]=0});
+// sprint dan dash: ketuk = lari nyala/mati, ketuk dua kali = dash
+const sb=document.getElementById('s'),ghostM=new T.MeshBasicMaterial({color:0x7fe9ff,transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}),ghosts=[];
+let sprint=false,dashT=0,dashCd=0,lastTap=-1e9,ghostT=0;
+function setSprint(v){sprint=v;sb.classList.toggle('on',v);sb.setAttribute('aria-pressed',String(v))}
+function dash(){if(!playing||ride||dashCd>0)return;setDance(null);dashT=.22;dashCd=.8;ghostT=0}
+function tapSprint(){const now=performance.now();if(now-lastTap<320){lastTap=-1e9;setSprint(!sprint);dash()}else{lastTap=now;setSprint(!sprint)}}
+sb.onpointerdown=e=>{e.preventDefault();tapSprint()};sb.onclick=e=>{if(!e.detail)tapSprint()};
+addEventListener('keydown',e=>{if(e.key!=='Shift'||e.repeat||!playing||planDialog.open||wheel.dialog.open||drill.active)return;const now=performance.now();if(now-lastTap<320)dash();lastTap=now});
+function stepDash(dt){dashCd-=dt;
+  if(dashT>0){dashT-=dt;const n=Math.ceil(18*dt/.25),d=18*dt/n,fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);
+    for(let i=0;i<n;i++){let h=walk(P.position.x+fx*d,P.position.z,P.position.y,jh);if(h!==null){P.position.x+=fx*d;P.position.y=h}h=walk(P.position.x,P.position.z+fz*d,P.position.y,jh);if(h!==null){P.position.z+=fz*d;P.position.y=h}}
+    if((ghostT-=dt)<=0){ghostT=.045;const c=B.clone(true),m=ghostM.clone();c.traverse(o=>{if(o.isMesh){o.material=m;o.castShadow=false}});const w=new T.Group();w.position.copy(P.position);w.rotation.copy(P.rotation);w.scale.copy(P.scale);w.add(c);S.add(w);ghosts.push({w,m,life:.28})}}
+  for(let i=ghosts.length-1;i>=0;i--){const q=ghosts[i];q.life-=dt;q.m.opacity=Math.max(0,q.life/.28)*.35;if(q.life<=0){S.remove(q.w);q.m.dispose();ghosts.splice(i,1)}}
+  const fov=dashT>0?72:sprint?64:60;if(Math.abs(C.fov-fov)>.05){C.fov+=(fov-C.fov)*Math.min(1,dt*10);C.updateProjectionMatrix()}}
 const turn=(a,b,f)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*f;
 const inside=(x,z,a,b,c,d)=>x>=a&&x<=b&&z>=c&&z<=d;
 const areas=[...ground.areas,[97.6,102.4,5,17.4],[88.6,111.4,-21.3,5.3]];
@@ -323,12 +337,14 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 if(!playing){builder.render(now);requestAnimationFrame(loop);return}
 if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15&&playing&&!ride&&!planDialog.open&&!wheel.dialog.open;
-if(move){if(dance)setDance(null);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
-let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
+if(move){if(dance)setDance(null);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),speed=sprint||keys.Shift?9:5,nx=P.position.x+dx*speed*dt,nz=P.position.z+dz*speed*dt;
+let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*(speed>5?14:9)}else t=0;
+stepDash(dt);
 vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 B.position.set(0,jh,0);B.rotation.set(0,0,0);
 torso.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
 walkPose(avatar,t,move?1:0);
+if(dashT>0||move&&(sprint||keys.Shift))torso.rotation.x=dashT>0?.4:.18;
 if(jh>sup+.05)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
 for(const npc of npcs)updateNpc(npc,now,dt);
 if(dance){

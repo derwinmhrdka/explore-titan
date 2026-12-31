@@ -98,3 +98,14 @@ body.noui #concertView,body.watching :is(#j,#mapButton,.b){visibility:hidden}
   #emotes[open]{animation:wheelIn .16s ease-out}
   @keyframes wheelIn{from{opacity:0;transform:scale(.88)}}
 }
+
+/* Susunan tombol kanan untuk jempol: loncat, pukul, sprint utama; emote kecil */
+.b{display:block}
+#u,#p,#s,#d,#f{margin:0;user-select:none;-webkit-user-select:none}
+#u{right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:84px;height:84px;padding:14px}
+#p{right:112px;bottom:calc(28px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
+#s{right:24px;bottom:calc(120px + env(safe-area-inset-bottom,0px));width:68px;height:68px;padding:12px}
+#d{right:112px;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:48px;height:48px;padding:9px}
+#f{display:none;right:28px;bottom:calc(204px + env(safe-area-inset-bottom,0px));width:60px;height:60px;padding:6px;font-size:20px}
+#s.on{background:linear-gradient(145deg,#f3d992,#a67c2e)!important;color:#241c0d!important}
+@media(max-width:340px){#j{left:12px}#u{right:10px;width:76px;height:76px}#p{right:94px;width:60px;height:60px}#s{right:16px;width:60px;height:60px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}#d{right:94px}}
