@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Explore Titan</title>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fire-drill.css">
 </head>
 <body>
 <div id="home" aria-hidden="true"></div>
@@ -26,7 +27,32 @@
     <button id="next" aria-label="Kostum berikutnya">▶</button>
   </div>
   <button id="play">▶ Play</button>
+  <button id="drillShortcut"><img src="assets/fire.svg" alt="">Fire Drill <span>Lt. 11</span></button>
 </div>
+<button id="drillOpen" hidden><img src="assets/fire.svg" alt="">Fire Drill</button>
+<dialog id="drill" aria-label="Fire Drill">
+  <canvas id="stairs" aria-label="Turun tangga otomatis. Hindari orang dengan panah kiri dan kanan atau A dan D."></canvas>
+  <div id="drillHud">
+    <span><img src="assets/fire.svg" alt="">LT. <b id="drillFloor">11</b></span>
+    <span>SKOR <b id="drillScore">000000</b></span>
+    <span>REKOR <b class="drillBest">000000</b></span>
+    <button id="drillPause" aria-label="Jeda"><svg viewBox="0 0 20 20"><path d="M3 2h5v16H3zm9 0h5v16h-5z"/></svg></button>
+  </div>
+  <div id="drillControls">
+    <button aria-label="Geser ke kiri" data-direction="-1"><svg viewBox="0 0 20 20"><path d="M1 10l8-8v5h10v6H9v5z"/></svg></button>
+    <button aria-label="Geser ke kanan" data-direction="1"><svg viewBox="0 0 20 20"><path d="M19 10l-8-8v5H1v6h10v5z"/></svg></button>
+  </div>
+  <section id="drillPanel">
+    <h2 aria-label="Fire Drill"><canvas id="drillLogo" aria-hidden="true"></canvas></h2>
+    <h3 id="drillStatus" aria-live="polite"></h3>
+    <p id="drillHelp">Kamu turun otomatis dari lantai 11.<br>Geser kiri atau kanan untuk menghindar.</p>
+    <div id="drillResult">SKOR <b></b></div>
+    <div id="drillRecord"><svg viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4 1h12v2h4v6h-2v2h-3v1h-2v2h-2v2h4v3H5v-3h4v-2H7v-2H5v-1H2V9H0V3h4zM2 5v3h2V5zm14 0v3h2V5z"/></svg><span>REKOR</span> <b class="drillBest">000000</b></div>
+    <button id="drillStart" autofocus>Mulai</button>
+    <div id="drillKeys"><kbd>←</kbd><kbd>→</kbd> atau <kbd>A</kbd><kbd>D</kbd></div>
+  </section>
+  <button id="drillClose" aria-label="Kembali ke lantai 11" title="Kembali ke lantai 11"><svg viewBox="0 0 20 20"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="3"/></svg></button>
+</dialog>
 <button id="mapButton" aria-label="Buka denah lantai dasar" aria-haspopup="dialog">
   <canvas id="m" width="320" height="320"></canvas>
   <span id="areaName"></span>
@@ -85,6 +111,8 @@
 <script src="js/avatar.js"></script>
 <script src="js/emotes.js"></script>
 <script src="js/npc.js"></script>
+<script src="js/fire-drill-art.js"></script>
+<script src="js/fire-drill.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

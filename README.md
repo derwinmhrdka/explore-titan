@@ -25,11 +25,21 @@ Penyanyi, gitaris, dan drummer tampil bersama dua karakter yang tidak dipilih. M
 
 Di dalam teater, tekan **Tonton** untuk melihat seluruh panggung. Tekan **Kembali**, geser kamera, atau mulai berjalan untuk melanjutkan eksplorasi.
 
+## Fire Drill
+Pilih **Fire Drill** di menu awal untuk langsung ke lantai 11. Saat menjelajah, naik lift ke lantai 11 lalu tekan **Fire Drill** di kanan atas atau dekati dan ketuk pintu merah di ujung ruang kerja.
+
+- Tekan **Mulai**. Petugas berhelm kuning turun dan berbelok otomatis. Garis kuning menunjukkan jalurmu.
+- Gunakan **← / →**, **A / D**, tombol di layar, atau geser layar ke samping untuk melewati celah. Tahan tombol untuk berpindah beberapa jalur.
+- Hindari orang yang diam maupun yang berjalan ke samping. Sekali bertabrakan, permainan berakhir.
+- Skor bertambah 10 poin per detik. Makin tinggi skor, makin cepat laju dan makin padat tangga. Setelah lantai dasar, permainan berlanjut dari lantai 11 tanpa mengulang skor. Rekor tersimpan di browser.
+- Tekan **P** atau tombol jeda untuk berhenti sejenak. Tekan **×** untuk kembali ke ruang kerja.
+
 ## Isi
 - `index.html`, `css/style.css`: tampilan
 - `js/game.js`: dunia, kontrol, gerak, dan kamera
 - `js/avatar.js`: model karakter, kostum, dan gerakan sendi
 - `js/emotes.js`: roda pilihan dan animasi tarian
+- `js/fire-drill.js`, `js/fire-drill-art.js`, `css/fire-drill.css` dan `assets/fire.svg` untuk permainan Fire Drill
 - `js/npc.js`: pengunjung dan satpam
 - `js/ground-floor.js`: tata ruang lobi, tangga, lift, dan teater
 - `js/concert.js` dan `assets/titan-groove.mp3` memuat animasi panggung dan musik orisinal 120 BPM

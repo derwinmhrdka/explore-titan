@@ -123,7 +123,12 @@ const carpet=new T.Mesh(new T.PlaneGeometry(24,28),new T.MeshStandardMaterial({c
 floorAt(100,12,6,12);
 lift(wall(6,100,18,Math.PI),0,100,18);wall(12,97,12,H);wall(12,103,12,-H);
 wall(9,92.5,6,Math.PI);wall(9,107.5,6,Math.PI);text(wall(6,100,6,Math.PI,5.6),'Lantai 11 - Ruang Kerja',5.6,.8,0,6.6,.1);
-wall(24,100,-22,0);wall(28,88,-8,H);wall(28,112,-8,-H);
+const officeWall=wall(24,100,-22,0);wall(28,88,-8,H);wall(28,112,-8,-H);
+box(3.8,5.2,.22,0x493438,0,2.6,.13,officeWall);
+box(3.4,5,.12,0xb63225,0,2.5,.28,officeWall);
+box(3,.18,.23,0xb9bec4,0,1.88,.43,officeWall);
+text(officeWall,'FIRE DRILL',3,.8,0,3.5,.36,'#fff4dd','#8d241e');
+text(officeWall,'↓  TANGGA DARURAT',4,.78,0,5.75,.24,'#fff','#09765e');
 const desks=[];for(const x of [90.8,94.4,97,103,105.6,109.2])for(let z=2;z>-20;z-=3.2)desks.push([x,z]);for(const x of [-29,-25.6,-20.4,-17])for(let z=-6.5;z>-15;z-=3.2)desks.push([x,z,6]);
 function many(w,h,d,c,dx,y,dz){const m=new T.InstancedMesh(new T.BoxGeometry(w,h,d),mat(c),desks.length),o=new T.Object3D();desks.forEach(([x,z],i)=>{o.position.set(x+dx,y+(desks[i][2]||0),z+dz);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;S.add(m)}
 many(2.3,.1,1.1,0xd8c49a,0,1.05,0);for(const x of [-1.05,1.05])many(.08,1,.9,0x555a60,x,.5,0);
@@ -162,8 +167,9 @@ const npcs=[
 let yaw=0,pitch=.42,jh=0,vy=0,dance=null,danceTime=0,jx=0,jy=0,t=0,last=performance.now(),drag=null;const keys={};
 const j=document.getElementById('j'),k=document.getElementById('k'),u=document.getElementById('u'),db=document.getElementById('d');
 function stick(e){const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;k.style.transform=`translate(${jx*35}px,${jy*35}px)`}
-j.onpointerdown=e=>{j.setPointerCapture(e.pointerId);stick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))stick(e)};
-j.onlostpointercapture=()=>{jx=jy=0;k.style.transform=''};
+let dragStick=null;
+j.onpointerdown=e=>{dragStick=e.pointerId;j.setPointerCapture(e.pointerId);stick(e)};j.onpointermove=e=>{if(j.hasPointerCapture(e.pointerId))stick(e)};
+j.onlostpointercapture=()=>{dragStick=null;jx=jy=0;k.style.transform=''};
 const el=R.domElement;
 el.onpointerdown=e=>{if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId)}};
 el.onpointermove=e=>{if(drag&&e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.008;pitch=Math.max(-.25,Math.min(1,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}};
@@ -181,7 +187,7 @@ db.onclick=()=>{if(!ride)wheel.open(dance)};
 function jump(){if(vy===0){vy=9.5;setDance(null)}}
 u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};
 addEventListener('keydown',e=>{
-  if(!playing||planDialog.open||wheel.dialog.open)return;
+  if(!playing||planDialog.open||wheel.dialog.open||drill.active)return;
   keys[e.key]=1;
   if(e.key===' '){e.preventDefault();jump()}
 });
@@ -244,7 +250,24 @@ new ResizeObserver(framePreview).observe(menu);
 addEventListener('resize',framePreview);
 framePreview();
 const concert=createConcert();
-document.getElementById('play').onclick=()=>{playing=true;C.clearViewOffset();C.zoom=1;size();concert.start(characterIndex);yaw=0;pitch=.42;document.body.classList.add('play')};
+function play(){playing=true;C.clearViewOffset();C.zoom=1;size();concert.start(characterIndex);yaw=0;pitch=.42;document.body.classList.add('play')}
+document.getElementById('play').onclick=play;
+const drill=createFireDrill();
+const drillOpen=document.getElementById('drillOpen');
+function enterDrill(){
+  if(!playing||P.position.x<80||ride||drill.active)return;
+  setDance(null);
+  for(const key in keys)keys[key]=0;
+  drag=null;
+  if(dragStick!==null&&j.hasPointerCapture(dragStick))j.releasePointerCapture(dragStick);
+  drill.open();
+}
+drillOpen.onclick=enterDrill;
+document.getElementById('drillShortcut').onclick=()=>{
+  play();
+  P.position.set(100,0,15.5);
+  enterDrill();
+};
 // obrolan NPC
 const nama=['Taufiq','Ferdi','Danur','val','hamam','zul','hafi','Raihan','GReg','Rizky','mas Fajar','mas Yohan','mas Amru','brilly','iman','SEto','Jephta','Nanda','Dei','Akil','Tan','owi'].sort(()=>Math.random()-.5);
 const sapa=['Halo! Lagi jalan-jalan?','Sudah makan siang belum?','Coba mampir ke Rakuni, yuk.','Ruang kerja ada di lantai 11 ya.','Semangat kerjanya hari ini!','Ke kanan dari pintu utama, lalu masuk lewat pintu tengah Titan Theater.'];
@@ -281,6 +304,10 @@ let talk=null,talkT=0,tap=null;const ray=new T.Raycaster(),ndc=new T.Vector2(),h
 el.addEventListener('pointerdown',e=>tap={x:e.clientX,y:e.clientY});
 el.addEventListener('pointerup',e=>{if(!playing||!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)return;
 ndc.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(ndc,C);
+if(P.position.x>80&&P.position.z<-14){
+  const door=ray.intersectObjects(officeWall.children)[0];
+  if(door&&Math.abs(door.point.x-100)<2&&door.point.y<6.2){enterDrill();return}
+}
 const hit=ray.intersectObjects(people.filter(g=>g.visible),true)[0];if(!hit)return;let g=hit.object;while(g&&!people.includes(g))g=g.parent;if(!g)return;
 talk=g;talkT=4;bn.textContent=g.userData.nama;bt.textContent=sapa[Math.floor(Math.random()*sapa.length)];
 g.rotation.y=Math.atan2(P.position.x-g.position.x,P.position.z-g.position.z);const n=g.userData.npc;n.target=null;n.idle=4});
@@ -292,6 +319,7 @@ const dalam=S.children.filter(o=>o!==P&&o!==sky&&o!==gedung&&o!==sun&&o!==sun.ta
 for(const o of dalam)o.userData.v=o.visible;
 let fc=0,ft=0;
 function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
+if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
 let x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);const n=Math.hypot(x,y),move=n>.15&&playing&&!ride&&!planDialog.open&&!wheel.dialog.open;
 if(move){if(dance)setDance(null);if(n>1){x/=n;y/=n}const dx=x*Math.cos(yaw)+y*Math.sin(yaw),dz=-x*Math.sin(yaw)+y*Math.cos(yaw),nx=P.position.x+dx*5*dt,nz=P.position.z+dz*5*dt;
 let h=walk(nx,P.position.z,P.position.y,jh);if(h!==null){P.position.x=nx;P.position.y=h}h=walk(P.position.x,nz,P.position.y,jh);if(h!==null){P.position.z=nz;P.position.y=h}P.rotation.y=turn(P.rotation.y,Math.atan2(dx,dz),1-Math.exp(-12*dt));t+=dt*9}else t=0;
@@ -339,6 +367,7 @@ for(const l of lifts){l.o+=((ride&&ride.l===l&&!ride.done?1:0)-l.o)*Math.min(1,d
 if(ride){ride.t+=dt;fx.style.opacity=Math.max(0,Math.min(1,ride.done?(1.9-ride.t)*2:(ride.t-.7)*2));
 if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,15.5);P.rotation.y=Math.PI;yaw=0}else{P.position.set(-19.5,0,-8);P.rotation.y=Math.PI/2;yaw=-Math.PI/2}}
 if(ride.t>2){ride=null;fx.style.opacity=0}}
+drillOpen.hidden=!playing||P.position.x<80||!!ride;
 map();
 gedung.visible=playing&&P.position.z>20.6;
 for(const g of walls)g.visible=(C.position.x-g.position.x)*Math.sin(g.rotation.y)+(C.position.z-g.position.z)*Math.cos(g.rotation.y)>0&&(P.position.x-g.position.x)*Math.sin(g.rotation.y)+(P.position.z-g.position.z)*Math.cos(g.rotation.y)>-.2;
