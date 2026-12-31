@@ -56,12 +56,22 @@
     <path d="M6.6 14.8h2.4"/>
   </svg>
 </button>
-<button class="b" id="d" aria-label="Joged Jawa">
-  <svg viewBox="0 0 24 24">
-    <circle cx="12" cy="4" r="2"/>
-    <path d="M12 7v7M12 9L7 11 3 7M12 9l5 3 4-2 0-4M12 14l-4 3 1 5M12 14l4 3-1 5M9 12q-4 3-5 8"/>
+<button class="b" id="d" aria-label="Pilih tarian" aria-haspopup="dialog" aria-controls="emotes" aria-expanded="false">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="15" cy="8" r="2.6" fill="currentColor" stroke="none"/>
+    <path d="M4 12l6 3 5-3 5 1 4-6M15 13l2 6-5 4-2 5m7-9 5 2 2 6" stroke-width="2.7"/>
+    <path d="M3 8a15 15 0 0 1 16-6m9 5a15 15 0 0 1 1 17M5 26a15 15 0 0 1-4-9" stroke-width="1.6"/>
   </svg>
 </button>
+<dialog id="emotes" aria-label="Pilih tarian">
+  <button id="emoteCenter" autofocus>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 5 19 19M5 19 19 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/>
+    </svg>
+    <span>Tutup</span>
+  </button>
+</dialog>
 <button class="b" id="u" aria-label="Loncat">
   <svg viewBox="0 0 24 24">
     <circle cx="12" cy="4" r="2" fill="currentColor"/>
@@ -72,6 +82,9 @@
 <script src="js/ground-floor.js"></script>
 <script src="js/map.js"></script>
 <script src="js/concert.js"></script>
+<script src="js/avatar.js"></script>
+<script src="js/emotes.js"></script>
+<script src="js/npc.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

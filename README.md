@@ -7,8 +7,15 @@ Buka `index.html` di browser. Bisa tanpa internet.
 - Geser layar: putar kamera
 - Ketuk peta mini di kiri atas untuk membuka denah lantai dasar. Garis putus-putus menunjukkan jalan ke teater.
 - Tombol ikon atau spasi: loncat
-- Tombol ikon penari: joged Jawa
+- Ketuk ikon penari untuk membuka roda emote. Pilih Joged Jawa, Disco, Shuffle, Robot, Hip Hop, Dab, Koplo, atau Wave.
+- Ketuk ikon penari lagi untuk mengganti tarian. Tekan **Berhenti** di tengah roda, jalan, loncat, atau serang untuk berhenti.
+- Ketuk di luar roda atau tekan Esc untuk menutup tanpa mengubah tarian. Saat roda terbuka, tombol panah memilih tarian dan Enter memulainya.
 - Tombol ikon tinju: pukul atau tendang NPC
+
+## Karakter dan NPC
+Pilih Ival, King Amru, atau Rizky, lalu pilih kostum Default (kaus Titan dan jeans), Kantor, Safari, atau Baju Renang. Karakter menghadap kamera saat mulai menari. Geser layar untuk melihat gerakan dari sudut lain.
+
+Ketuk pengunjung atau satpam untuk menyapa. Pengunjung akan berhenti sebentar dan menghadap pemain.
 
 ## Menuju Titan Theater
 Dari posisi awal, jalan ke kanan sampai karpet merah. Masuk lewat pintu kaca tengah di antara dua toilet. Pintu terbuka otomatis. Ikuti tangga dan lorong tengah di antara empat baris kursi sampai ke panggung.
@@ -20,7 +27,10 @@ Di dalam teater, tekan **Tonton** untuk melihat seluruh panggung. Tekan **Kembal
 
 ## Isi
 - `index.html`, `css/style.css`: tampilan
-- `js/game.js`: dunia, karakter, gerak, kamera
+- `js/game.js`: dunia, kontrol, gerak, dan kamera
+- `js/avatar.js`: model karakter, kostum, dan gerakan sendi
+- `js/emotes.js`: roda pilihan dan animasi tarian
+- `js/npc.js`: pengunjung dan satpam
 - `js/ground-floor.js`: tata ruang lobi, tangga, lift, dan teater
 - `js/concert.js` dan `assets/titan-groove.mp3` memuat animasi panggung dan musik orisinal 120 BPM
 - `js/map.js`: peta mini dan denah lantai dasar

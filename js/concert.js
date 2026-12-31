@@ -23,36 +23,45 @@ function createConcert(){
   }
   function musician(x,z,jacket,hairColor,skinColor,seated=false){
     const g=group(stage,x,0,z);
-    const body=group(g),head=group(body,0,2.68,0);
+    const body=group(g),head=group(body,0,seated?2.66:2.95,0);
+    head.scale.setScalar(.69);
     const hands=[],limbs=[];
+    const cloth=avatarFabric(jacket),denim=avatarFabric(black),skin=avatarFabric(skinColor);
+    const base=seated?1.12:1.4;
     for(const side of [-1,1]){
-      const px=side*.27;
+      const px=side*.218;
       if(seated){
-        box(.44,.4,.94,black,px,1.2,.38,g);
-        box(.42,.85,.43,black,px,.65,.72,g);
+        avatarShape(g,denim,[[1.04,.32,.94],[1.36,.345,.91]],px,.38);
+        avatarShape(g,denim,[[.11,.32,.358],[1.25,.34,.372]],px,.72);
       }else{
-        box(.44,1.1,.47,black,px,.65,0,g).rotation.z=side*.09;
+        avatarShape(g,denim,[
+          [.11,.35,.35],[.21,.384,.44],[.31,.35,.416],[.74,.369,.411,.025],
+          [.82,.338,.398,.026,.68],[1.15,.405,.461],[1.526,.416,.435]
+        ],px).rotation.z=side*.039;
       }
-      box(.5,.23,.7,white,px+side*.045,.13,seated?.8:.08,g);
-      box(.48,.12,.66,black,px+side*.045,.2,seated?.8:.08,g);
-      box(.21,1.05,.57,jacket,side*.39,1.65,0,body);
-      box(.045,1,.055,brass,side*.29,1.67,.29,body);
+      avatarShape(g,avatarFabric(white),[[0,.356,.621],[.136,.343,.612],[.205,.318,.446,-.063]],px,seated?.8:.08);
+      box(.044,1,.036,brass,side*.222,base+.525,.259,body);
       box(.12,.19,.05,black,side*.2,.01,.464,head);
       box(.06,.065,.02,white,side*.2,.055,.496,head);
       box(.11,.46,.79,hairColor,side*.49,.23,-.04,head);
       box(.13,.21,.14,skinColor,side*.5,-.07,.04,head);
-      const shoulder=new V(side*.59,2.01,0);
-      const sleeve=box(.32,1,.35,jacket,0,0,0,body);
-      const arm=box(.25,1,.26,skinColor,0,0,0,body);
-      const hand=box(.3,.3,.31,skinColor,0,0,0,body);
+      const shoulder=new V(side*.437,base+.937,0);
+      const sleeve=avatarShape(body,cloth,[[-.59,.258,.286],[.29,.31,.338],[.52,.304,.326],[.654,.18,.21]]);
+      const arm=avatarShape(body,skin,[[-.566,.208,.217],[-.27,.224,.236],[.49,.151,.161]]);
+      const hand=avatarShape(body,skin,[[-.128,.17,.184],[.046,.215,.217],[.121,.18,.171]]);
       hands.push(hand);
       limbs.push((elbow,wrist)=>{
         connect(sleeve,shoulder,elbow);connect(arm,elbow,wrist);
         hand.position.copy(wrist);
       });
     }
-    box(.95,1.08,.54,black,0,1.63,0,body);
-    box(.33,.12,.07,brass,0,1.17,.29,body);
+    avatarShape(body,cloth,[
+      [base-.063,.812,.524],[base+.11,.821,.544],[base+.37,.731,.512],
+      [base+.853,.862,.561],[base+1.003,.913,.483],[base+1.088,.349,.331]
+    ]);
+    box(.42,1.014,.04,black,0,base+.521,.255,body);
+    box(.144,.099,.046,brass,0,base+.063,.287,body);
+    avatarShape(body,skin,[[base+1.039,.31,.31],[base+1.32,.25,.261]]);
     box(.94,1,.89,skinColor,0,0,0,head);
     box(1.11,.34,1,hairColor,0,.52,-.025,head);
     box(.54,.2,.14,hairColor,-.21,.34,.437,head).rotation.z=.18;
@@ -79,14 +88,14 @@ function createConcert(){
     singer.body.rotation.z=.052*sway;
     singer.head.rotation.set(-.08+.08*bounce,.22*Math.sin(phase/8),-.085*sway);
     singer.mouth.scale.y=.45+2.25*Math.abs(Math.sin(phase*.75)*Math.cos(phase*.25));
-    singer.limbs[0](new V(-.69,1.7,.51),new V(-.36,2.06,.77));
-    singer.limbs[1](new V(.94,1.94+.32*wave,.25),new V(1.27,2.12+.77*wave,.51+.22*sway));
+    singer.limbs[0](new V(-.67,1.93,.41),new V(-.27,2.4,.558));
+    singer.limbs[1](new V(.91,2.21+.32*wave,.25),new V(1.28,2.38+.77*wave,.51+.22*sway));
   }
 
   // Gitar solid-body, leher, fret, senar dan pasak.
   const guitarist=musician(-6.1,-.35,0x3674b9,0x20192a,0xdba173);
   guitarist.g.rotation.y=.18;
-  const guitar=group(guitarist.body,-.29,1.37,.61);
+  const guitar=group(guitarist.body,-.29,1.614,.61);
   const outline=new T.Shape();
   outline.moveTo(.62,.22);
   outline.bezierCurveTo(.39,.74,.26,.29,-.1,.55);
@@ -103,15 +112,15 @@ function createConcert(){
   for(const x of [-.37,-.1,.15])box(.095,.32,.04,black,x,0,.27,guitar);
   for(let i=-2;i<=2;i++)box(2.48,.012,.015,white,.85,i*.034,.294,guitar);
   const strap=box(.12,1,.055,0x452734,0,0,0,guitarist.body);
-  connect(strap,new V(.47,2.21,.27),new V(-.57,1.59,.55));
+  connect(strap,new V(.411,2.39,.27),new V(-.57,1.83,.55));
   function strum(phase,bounce){
     guitarist.body.position.y=-.07*bounce;
     guitarist.head.rotation.x=.13+.18*bounce;
     const angle=.36+.07*Math.sin(phase/2);
     guitar.rotation.z=angle;
     const fret=1.48+.18*Math.sin(phase/4);
-    guitarist.limbs[1](new V(.88,1.57,.49),new V(-.29+fret*Math.cos(angle),1.37+fret*Math.sin(angle),.92));
-    guitarist.limbs[0](new V(-.99,1.8,.66),new V(-.38,1.42+.31*Math.sin(phase),1));
+    guitarist.limbs[1](new V(.88,1.81,.49),new V(-.29+fret*Math.cos(angle),1.614+fret*Math.sin(angle),.92));
+    guitarist.limbs[0](new V(-.86,1.998,.58),new V(-.38,1.664+.31*Math.sin(phase),1));
   }
 
   // Set drum di atas riser kecil.
@@ -158,43 +167,27 @@ function createConcert(){
     }
   }
 
-  // Salin rig saat masih memakai kostum default. Pertahankan geometri, pisahkan
-  // material kostum dan wajah agar pilihan pemain tidak ikut mengubah penari.
   function dancer(side){
-    const root=group(stage,side*2.48,0,2.1),body=B.clone();
+    const root=group(stage,side*2.48,0,2.1);
+    const {body,torso,head,arms:upper,fore:lower,step:placeFoot,dress}=createAvatar(face);
     root.add(body,sh.clone());
-    const original=[],copies=new Map();
-    B.traverse(o=>original.push(o));
-    let index=0;
-    body.traverse(o=>copies.set(original[index++],o));
-    const faceBox=copies.get(headMesh);
-    faceBox.material=faceBox.material.slice();
-    faceBox.material[4]=faceBox.material[4].clone();
-    const costume=parts.map(m=>m.clone());
-    body.traverse(o=>{
-      const i=parts.indexOf(o.material);
-      if(i!==-1)o.material=costume[i];
-      if(o.material===cel)o.material=cel.clone();
-    });
-    const upper=arms.map(o=>copies.get(o)),lower=fore.map(o=>copies.get(o));
-    const feet=legs.map(o=>copies.get(o)),head=copies.get(Hd);
     function setCharacter(character){
       root.name=character.name;
-      faceBox.material[4].map=character.face;
-      copies.get(glasses).visible=character.glasses;
-      costume.forEach(m=>m.color.copy(col(character.shirt)));
+      dress(character,'Default');
     }
     function danceTo(phase,bounce){
       const step=side*Math.sin(phase/2),wave=Math.sin(phase/4);
       const lift=(1+Math.sin(phase/8))*.5;
-      body.position.set(.28*step,.1*(1-bounce),.12*wave);
-      body.rotation.set(.08*bounce,.32*step-side*.12,-.11*step);
+      const drop=.065+.093*bounce;
+      body.position.set(.165*step,-drop,.08*wave);
+      torso.rotation.set(.08*bounce,.32*step-side*.12,-.11*step);
       head.rotation.set(.15*bounce,-.17*step,.2*step);
       for(const [i,s] of [-1,1].entries()){
         const raised=(1+s*step)*.5;
         upper[i].rotation.set(-.38-.24*wave,0,s*(.55+1.23*raised+.6*lift));
         lower[i].rotation.set(-.48,0,s*(.35+.68*raised+.23*bounce));
-        feet[i].rotation.set(-.58*Math.max(0,s*step),0,s*.13-.13*step);
+        const kick=Math.max(0,-s*step);
+        placeFoot(i,s*.136-body.position.x,drop+.23*kick,.26*kick-body.position.z);
       }
     }
     return {root,setCharacter,danceTo};
