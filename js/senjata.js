@@ -90,7 +90,7 @@ function createSenjata(){
     },
     update(dt){
       for(const item of tanah){item.benda.rotation.y+=dt*1.6;
-        if(playing&&!kd&&Math.abs(P.position.y)<1&&Math.hypot(P.position.x-item.g.position.x,P.position.z-item.g.position.z)<1.2){ambil(item);break}}
+        if(playing&&!intro.active&&!kd&&Math.abs(P.position.y)<1&&Math.hypot(P.position.x-item.g.position.x,P.position.z-item.g.position.z)<1.2){ambil(item);break}}
       if(aktif){punya[aktif].visible=!dance;
         if(antrean&&!strike&&!kd){antrean=false;tebas()}
         if(!strike&&(jeda-=dt)<=0)combo=0;}

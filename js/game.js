@@ -196,7 +196,7 @@ function setDance(next){
 }
 const wheel=createEmoteWheel(db,setDance);
 db.onclick=()=>{if(!ride&&!kd)wheel.open(dance)};
-function jump(){if(vy===0&&!kd){vy=9.5;setDance(null)}}
+function jump(){if(vy===0&&!kd&&!intro.active){vy=9.5;setDance(null)}}
 u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};
 addEventListener('keydown',e=>{
   if(!playing||planDialog.open||wheel.dialog.open||drill.active)return;
@@ -271,6 +271,7 @@ if(location.protocol==='file:'){
   document.head.appendChild(script);
 }else loadPortraits(['assets/ival_face.jpg','assets/amru_face.jpg','assets/rizky_face.jpg']);
 const concert=createConcert();
+const intro=createIntro();
 function play(){
   const {name,characterIndex}=builder.finish();
   tagCtx.fillStyle="#2b2416d9";tagCtx.fillRect(0,0,512,80);
@@ -279,6 +280,7 @@ function play(){
   tagCtx.fillText(name,256,41,480);tagTexture.needsUpdate=true;
   playing=true;size();concert.start(characterIndex);yaw=0;pitch=.42;
   document.body.classList.add('play');
+  intro.start(name);
 }
 document.getElementById('play').onclick=play;
 const drill=createFireDrill();
@@ -335,7 +337,7 @@ if(npc.guard)return false;
 const step=2.3*dt,x=p.x+dx/d*step,z=p.z+dz/d*step;if(free(x,z)){p.x=x;p.z=z;npc.walkTime+=dt*11;walkPose(rig,npc.walkTime,.8)}else walkPose(rig,0,0);
 return true}
 function findTarget(){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);let best=null,score=1e9;for(const g of people){if(!g.visible||g.userData.combat?.t>=0)continue;const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z,dist=Math.hypot(dx,dz);if(dist>3.4||dist<.05)continue;const align=(dx*fx+dz*fz)/dist;if(align<.15&&dist>1.35)continue;const s=dist-align;if(s<score){score=s;best=g}}return best}
-function doStrike(){if(strike&&strike.kind==="senjata")senjata.antre();if(!playing||strike||kd)return;setDance(null);if(senjata.aktif){senjata.serang();return}const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
+function doStrike(){if(strike&&strike.kind==="senjata")senjata.antre();if(!playing||strike||kd||intro.active)return;setDance(null);if(senjata.aktif){senjata.serang();return}const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
 pb.onpointerdown=e=>{e.preventDefault();doStrike()};pb.onclick=e=>{if(!e.detail)doStrike()};
 function stepCombat(g,dt){const c=g.userData.combat;if(!c||c.t<0)return false;c.t+=dt;const npc=g.userData.npc;
 if(c.t<.66){const x=g.position.x+c.vx*dt,z=g.position.z+c.vz*dt;if(!npc.guard&&free(x,z)){g.position.x=x;g.position.z=z}c.vx*=Math.exp(-2.5*dt);c.vz*=Math.exp(-2.5*dt)}
@@ -373,13 +375,14 @@ function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
 if(!playing){builder.render(now);requestAnimationFrame(loop);return}
 if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
 const x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);
-const move=Math.hypot(x,y)>.15&&!ride&&!planDialog.open&&!wheel.dialog.open;
+const move=Math.hypot(x,y)>.15&&!intro.active&&!ride&&!planDialog.open&&!wheel.dialog.open;
 if(!kd&&move)movePlayer(x,y,dt);
 else{t=0;runBlend=0}
 vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 B.position.set(0,jh,0);B.rotation.set(0,0,0);
 torso.rotation.set(0,0,0);Hd.rotation.set(0,0,0);
 walkPose(avatar,t,move?1:0,runBlend);
+intro.jalan(dt);
 if(jh>sup+.05)arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*2.3);
 for(const npc of npcs)updateNpc(npc,now,dt);
 if(dance){
@@ -403,6 +406,7 @@ C.position.set(P.position.x+Math.sin(yaw)*d,Math.min(ceiling,cameraY),P.position
 if(shake>0){C.position.x+=(Math.random()-.5)*shake;C.position.y+=(Math.random()-.5)*shake*.6;shake=Math.max(0,shake-dt*1.1)}
 C.lookAt(P.position.x,P.position.y+2.1+jh*.3,P.position.z);
 concert.camera(move);
+intro.kamera();
 sky.position.copy(C.position);sun.target.position.copy(P.position);sun.position.copy(P.position).addScaledVector(sunDir,20);
 for(let i=0;i<N*3;i+=3){dp[i]+=Math.sin(now*.0004+i)*.002;dp[i+1]+=dt*.08;if(dp[i+1]>7)dp[i+1]=0}dg.attributes.position.needsUpdate=true;
 fc++;ft+=dt;if(ft>3){if(fc/ft<40&&pr>1){pr=1;R.setPixelRatio(pr);size()}fc=ft=0}
@@ -414,7 +418,7 @@ if(!ride.done&&ride.t>1.3){ride.done=true;if(ride.l.x<50){P.position.set(100,0,1
 if(ride.t>2){ride=null;fx.style.opacity=0}}
 drillOpen.hidden=!playing||P.position.x<80||!!ride;
 map();
-gedung.visible=playing&&P.position.z>20.6;
+gedung.visible=playing&&(intro.active?C.position.z:P.position.z)>20.6;
 for(const g of walls)g.visible=(C.position.x-g.position.x)*Math.sin(g.rotation.y)+(C.position.z-g.position.z)*Math.cos(g.rotation.y)>0&&(P.position.x-g.position.x)*Math.sin(g.rotation.y)+(P.position.z-g.position.z)*Math.cos(g.rotation.y)>-.2;
 for(const o of dalam)if(gedung.visible)o.visible=false;else if(!wallSet.has(o))o.visible=o.userData.v;
 bot.visible=(P.position.z-20)*(C.position.z-20)>0;
