@@ -71,6 +71,7 @@ function updateNpc(npc,now,dt){
   const {g,rig,guard}=npc;
   if(stepCombat(g,dt))return;
   rig.body.rotation.set(0,0,0);
+  if(npc.peluk)return;
   if(playing&&balas(npc,dt))return;
   const p=g.position;
   let walking=false;

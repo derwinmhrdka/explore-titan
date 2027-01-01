@@ -120,3 +120,8 @@ body.intro #intro{display:block}
 #intro h2 small{display:block;font-size:13px;letter-spacing:.4em}
 #intro button{position:absolute;right:14px;bottom:calc(2.5% + env(safe-area-inset-bottom,0px));padding:9px 16px;border-radius:20px;border:1px solid #e7c77a;background:#1f1a12cc;color:#ffe3a1;font:700 14px system-ui;cursor:pointer}
 body.intro :is(#j,#m,#mapButton,.b,h1,#drillOpen,#concertView,#bub,#react,#cam,#run){visibility:hidden!important}
+/* interaksi NPC */
+#aksi{display:none;position:fixed;left:0;right:0;bottom:calc(208px + env(safe-area-inset-bottom,0px));justify-content:center;gap:14px;pointer-events:none;z-index:5}
+#aksi button{pointer-events:auto;width:52px;height:52px;padding:10px;border-radius:50%;border:2px solid #e7c77a;background:#1f1a12e6;color:#ffe3a1;cursor:pointer;touch-action:none}
+#aksi svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body:not(.play) #aksi,body.noui #aksi,body.intro #aksi,body.aksi :is(#j,#m,#mapButton,.b){visibility:hidden!important}
