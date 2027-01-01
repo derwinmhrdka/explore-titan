@@ -71,5 +71,5 @@ Upload seluruh folder ke hosting statis (Netlify, GitHub Pages, dan sejenisnya),
 - Tangga ke ruang kerja lantai 2, Titan Theater, jalan turun melewati gate
 - Home pixel, wajah karakter baru, dan tombol pukul/tendang NPC
 
-## Katana
-Tiga katana muncul di tempat acak (cincin kuning). Dekati untuk mengambil, lalu tombol pukul menjadi tebas.
+## Senjata
+Satu katana dan satu pistol air muncul di tempat acak (cincin kuning). Dekati untuk mengambil. Katana punya empat jurus berantai: ketuk terus tombol serang. Tombol panah bolak-balik muncul untuk ganti senjata.
