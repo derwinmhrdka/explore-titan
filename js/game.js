@@ -343,7 +343,7 @@ else if(!c.landed){c.landed=true;const pos=g.position.clone();pos.y+=.2;burst(po
 if(c.t>=KD_LAMA){pulihkanPose(npc.rig);c.t=-1;return false}
 poseJatuh(npc.rig,c.t);return true}
 function stepFx(dt){for(let i=fxBits.length-1;i>=0;i--){const o=fxBits[i],u=o.userData;u.life-=dt;if(u.kind==="bit"){o.position.addScaledVector(u.v,dt);u.v.y-=14*dt;o.rotation.x+=dt*8;o.rotation.y+=dt*6;o.material.opacity=Math.max(0,u.life/.5);o.material.transparent=true}
-else if(u.kind==="darah"){if(o.position.y>u.lantai){o.position.addScaledVector(u.v,dt);u.v.y-=14*dt}else{o.position.y=u.lantai;o.rotation.set(0,o.rotation.y,0);o.scale.set(2.6*o.scale.z,.12,2.6*o.scale.z)}o.material.opacity=Math.max(0,Math.min(1,u.life))}
+else if(u.kind==="darah"){if(o.position.y>u.lantai){o.position.addScaledVector(u.v,dt);u.v.y-=14*dt}else{o.position.y=u.lantai;o.rotation.set(0,o.rotation.y,0);if(!u.noda){u.noda=o.scale.x*2.2;o.scale.set(u.noda,.12,u.noda)}}o.material.opacity=Math.max(0,Math.min(1,u.life))}
 else if(u.kind==="ring"){const k=1+(1-Math.max(0,u.life)/.35)*2.4;o.scale.setScalar(k);o.lookAt(C.position);o.material.opacity=Math.max(0,u.life/.35)}
 else if(u.kind==="word"){o.position.y+=u.vy*dt;o.material.opacity=Math.max(0,u.life/.75)}
 if(u.life<=0){S.remove(o);if(o.material.map)o.material.map.dispose();o.material.dispose();if(o.geometry)o.geometry.dispose();fxBits.splice(i,1)}}
