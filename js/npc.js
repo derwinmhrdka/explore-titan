@@ -70,6 +70,8 @@ function makeNpc(x,z,rotation,shirt,{longHair=false,guard=false,scale=1}={}){
 function updateNpc(npc,now,dt){
   const {g,rig,guard}=npc;
   if(stepCombat(g,dt))return;
+  rig.body.rotation.set(0,0,0);
+  if(playing&&balas(npc,dt))return;
   const p=g.position;
   let walking=false;
   if(playing&&!guard){
