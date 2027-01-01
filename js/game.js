@@ -195,8 +195,8 @@ function setDance(next){
   if(dance)P.rotation.y=yaw;
 }
 const wheel=createEmoteWheel(db,setDance);
-db.onclick=()=>{if(!ride)wheel.open(dance)};
-function jump(){if(vy===0){vy=9.5;setDance(null)}}
+db.onclick=()=>{if(!ride&&!kd)wheel.open(dance)};
+function jump(){if(vy===0&&!kd){vy=9.5;setDance(null)}}
 u.onpointerdown=jump;u.onclick=e=>{if(!e.detail)jump()};
 addEventListener('keydown',e=>{
   if(!playing||planDialog.open||wheel.dialog.open||drill.active)return;
@@ -229,6 +229,7 @@ return y==0&&doors.some(d=>d.o>.7&&inside(x,z,d.x-2.2,d.x+2.2,d.z-.9,d.z+.9))?0:
 const free=(x,z)=>walk(x,z,0)===0;
 function movePlayer(x,y,dt){
   if(dance)setDance(null);
+  if(kd){x=0;y=0}
   const magnitude=Math.max(1,Math.hypot(x,y));
   const dx=(x*Math.cos(yaw)+y*Math.sin(yaw))/magnitude;
   const dz=(-x*Math.sin(yaw)+y*Math.cos(yaw))/magnitude;
@@ -309,19 +310,40 @@ function wordSprite(text,color){const c=document.createElement("canvas");c.width
 function burst(pos,color){for(let i=0;i<16;i++){const m=new T.Mesh(new T.BoxGeometry(.09,.09,.09),new T.MeshBasicMaterial({color,toneMapped:false}));m.position.copy(pos);m.userData={life:.5,v:new T.Vector3((Math.random()-.5)*7,2.2+Math.random()*4.5,(Math.random()-.5)*7),kind:"bit"};S.add(m);fxBits.push(m)}
 const ring=new T.Mesh(new T.RingGeometry(.18,.34,18),new T.MeshBasicMaterial({color:0xfff1a8,side:T.DoubleSide,transparent:true,opacity:.95,toneMapped:false,depthWrite:false}));ring.position.copy(pos);ring.userData={life:.35,kind:"ring"};S.add(ring);fxBits.push(ring)}
 function showReact(g,mood){reactNpc=g;reactT=2.4;reactName.textContent=g.userData.nama;reactText.textContent=(mood==="marah"?marah:takut)[Math.floor(Math.random()*(mood==="marah"?marah:takut).length)];react.style.display="block"}
-function hitNpc(g,kind){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y),power=kind==="kick"?8.2:5.8;g.userData.combat={t:0,vx:fx*power,vz:fz*power,kind,landed:false};g.userData.npc&&(g.userData.npc.target=null,g.userData.npc.idle=3);const pos=g.position.clone();pos.y+=1.7*g.scale.y;burst(pos,kind==="kick"?0xff8a4a:0xffe08a);const word=wordSprite(kind==="kick"?"DOR!":"POW!",kind==="kick"?"#ffb347":"#fff4c2");word.position.copy(pos);word.position.y+=.35;showReact(g,Math.random()<.5?"marah":"takut");shake=kind==="kick"?.28:.18;hitfx.style.opacity=kind==="kick"?.85:.6}
-function findTarget(){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);let best=null,score=1e9;for(const g of people){if(!g.visible)continue;const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z,dist=Math.hypot(dx,dz);if(dist>3.4||dist<.05)continue;const align=(dx*fx+dz*fz)/dist;if(align<.15&&dist>1.35)continue;const s=dist-align;if(s<score){score=s;best=g}}return best}
-function doStrike(){if(!playing||strike)return;setDance(null);const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
-pb.onpointerdown=e=>{e.preventDefault();doStrike()};pb.onclick=e=>{if(!e.detail)doStrike()};
-function stepCombat(g,dt){const c=g.userData.combat;if(!c||c.t<0)return false;c.t+=dt;const fly=.42,down=1.15,up=.55;
-if(c.t<fly){const x=g.position.x+c.vx*dt,z=g.position.z+c.vz*dt;
-if(!g.userData.npc.guard&&free(x,z)){g.position.x=x;g.position.z=z}
-c.vx*=Math.exp(-1.6*dt);c.vz*=Math.exp(-1.6*dt);g.position.y=Math.sin(c.t/fly*Math.PI)*1.15;g.rotation.x=(c.t/fly)*1.4;g.rotation.z=Math.sin(c.t*22)*.08}
-else if(c.t<fly+down){if(!c.landed){c.landed=true;const pos=g.position.clone();pos.y+=.3;burst(pos,0xd8c49a)}g.position.y=.18;g.rotation.x=1.4;g.rotation.z=0}
-else if(c.t<fly+down+up){const u=(c.t-fly-down)/up;g.position.y=.18*(1-u);g.rotation.x=1.4*(1-u);g.rotation.z=0}
-else{g.position.y=0;g.rotation.x=0;g.rotation.z=0;c.t=-1;return false}
+function darah(pos,dx,dz){for(let i=0;i<22;i++){const m=new T.Mesh(new T.BoxGeometry(.07,.07,.07),new T.MeshBasicMaterial({color:i%3?0xb3121b:0x7d0b12,transparent:true}));m.position.copy(pos);const k=.07/.07*(.5+Math.random());m.scale.setScalar(k);m.userData={life:2.6,lantai:P.position.y+.03,kind:"darah",v:new T.Vector3(dx*(1.5+Math.random()*3)+(Math.random()-.5)*2.5,.8+Math.random()*3,dz*(1.5+Math.random()*3)+(Math.random()-.5)*2.5)};S.add(m);fxBits.push(m)}}
+function hitNpc(g,kind){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y),npc=g.userData.npc;
+g.rotation.y=Math.atan2(-fx,-fz);g.userData.combat={t:0,vx:fx*3.2,vz:fz*3.2,landed:false};
+const marahDia=npc.guard||Math.random()<.75;npc.target=null;npc.idle=3;npc.marah=marahDia?10:0;npc.pukulT=0;
+const pos=g.position.clone();pos.y+=2.2*g.scale.y;darah(pos,fx,fz);burst(pos,0xffe08a);const word=wordSprite("POW!","#fff4c2");word.position.copy(pos);word.position.y+=.35;showReact(g,marahDia?"marah":"takut");shake=.18;hitfx.style.opacity=.6}
+// pemain kena pukul balik
+let kd=null,kebal=0;
+function hitPlayer(g){if(kd||kebal>0||ride||drill.active||!playing)return false;
+const dx=P.position.x-g.position.x,dz=P.position.z-g.position.z,l=Math.hypot(dx,dz)||1;
+P.rotation.y=Math.atan2(-dx,-dz);kd={t:0,vx:dx/l*3,vz:dz/l*3,landed:false};setDance(null);strike=null;pb.classList.remove("on");jh=0;vy=0;
+const pos=P.position.clone();pos.y+=2.2;darah(pos,dx/l,dz/l);const word=wordSprite("BUGH!","#ff8a6a");word.position.copy(pos);word.position.y+=.35;shake=.3;hitfx.style.opacity=.85;return true}
+// serangan balik NPC: kejar lalu pukul. true = sedang menyerang
+function balas(npc,dt){const g=npc.g,rig=npc.rig,p=g.position;if(!(npc.marah>0))return false;
+npc.marah-=dt;const dx=P.position.x-p.x,dz=P.position.z-p.z,d=Math.hypot(dx,dz);
+if(kd||d>12||Math.abs(P.position.y-p.y)>1){if(d>12)npc.marah=0;return false}
+g.rotation.y=Math.atan2(dx,dz);
+if(npc.pukulT>0||d<1.6){npc.pukulT=(npc.pukulT||0)+dt;walkPose(rig,0,0);
+  const k=Math.sin(Math.max(0,Math.min(1,(npc.pukulT-.3)/.3))*Math.PI),ancang=Math.min(1,npc.pukulT/.3)*(npc.pukulT<.3?1:0);
+  rig.arms[1].rotation.set(.9*ancang-1.6*k,0,-.15);rig.fore[1].rotation.x=-1.2*ancang-.4*k;rig.torso.rotation.y=.3*ancang-.25*k;
+  if(npc.pukulT>=.45&&!npc.kena){npc.kena=true;if(d<1.9&&hitPlayer(g))npc.marah=0}
+  if(npc.pukulT>.9){npc.pukulT=0;npc.kena=false}return true}
+if(npc.guard)return false;
+const step=2.3*dt,x=p.x+dx/d*step,z=p.z+dz/d*step;if(free(x,z)){p.x=x;p.z=z;npc.walkTime+=dt*11;walkPose(rig,npc.walkTime,.8)}else walkPose(rig,0,0);
 return true}
+function findTarget(){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);let best=null,score=1e9;for(const g of people){if(!g.visible||g.userData.combat?.t>=0)continue;const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z,dist=Math.hypot(dx,dz);if(dist>3.4||dist<.05)continue;const align=(dx*fx+dz*fz)/dist;if(align<.15&&dist>1.35)continue;const s=dist-align;if(s<score){score=s;best=g}}return best}
+function doStrike(){if(!playing||strike||kd)return;setDance(null);const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
+pb.onpointerdown=e=>{e.preventDefault();doStrike()};pb.onclick=e=>{if(!e.detail)doStrike()};
+function stepCombat(g,dt){const c=g.userData.combat;if(!c||c.t<0)return false;c.t+=dt;const npc=g.userData.npc;
+if(c.t<.66){const x=g.position.x+c.vx*dt,z=g.position.z+c.vz*dt;if(!npc.guard&&free(x,z)){g.position.x=x;g.position.z=z}c.vx*=Math.exp(-2.5*dt);c.vz*=Math.exp(-2.5*dt)}
+else if(!c.landed){c.landed=true;const pos=g.position.clone();pos.y+=.2;burst(pos,0xd8c49a)}
+if(c.t>=KD_LAMA){pulihkanPose(npc.rig);c.t=-1;return false}
+poseJatuh(npc.rig,c.t);return true}
 function stepFx(dt){for(let i=fxBits.length-1;i>=0;i--){const o=fxBits[i],u=o.userData;u.life-=dt;if(u.kind==="bit"){o.position.addScaledVector(u.v,dt);u.v.y-=14*dt;o.rotation.x+=dt*8;o.rotation.y+=dt*6;o.material.opacity=Math.max(0,u.life/.5);o.material.transparent=true}
+else if(u.kind==="darah"){if(o.position.y>u.lantai){o.position.addScaledVector(u.v,dt);u.v.y-=14*dt}else{o.position.y=u.lantai;o.rotation.set(0,o.rotation.y,0);o.scale.set(2.6*o.scale.z,.12,2.6*o.scale.z)}o.material.opacity=Math.max(0,Math.min(1,u.life))}
 else if(u.kind==="ring"){const k=1+(1-Math.max(0,u.life)/.35)*2.4;o.scale.setScalar(k);o.lookAt(C.position);o.material.opacity=Math.max(0,u.life/.35)}
 else if(u.kind==="word"){o.position.y+=u.vy*dt;o.material.opacity=Math.max(0,u.life/.75)}
 if(u.life<=0){S.remove(o);if(o.material.map)o.material.map.dispose();o.material.dispose();if(o.geometry)o.geometry.dispose();fxBits.splice(i,1)}}
@@ -351,7 +373,7 @@ if(!playing){builder.render(now);requestAnimationFrame(loop);return}
 if(drill.active){drill.update(dt);requestAnimationFrame(loop);return}
 const x=jx+(keys.ArrowRight||0)-(keys.ArrowLeft||0),y=jy+(keys.ArrowDown||0)-(keys.ArrowUp||0);
 const move=Math.hypot(x,y)>.15&&!ride&&!planDialog.open&&!wheel.dialog.open;
-if(move)movePlayer(x,y,dt);
+if(!kd&&move)movePlayer(x,y,dt);
 else{t=0;runBlend=0}
 vy-=20*dt;jh+=vy*dt;let sup=0;for(const o of obs)if(inside(P.position.x,P.position.z,o[0],o[1],o[2],o[3])&&Math.abs((o[4]||0)-P.position.y)<1&&o[5]&&jh>=o[5]-.3)sup=Math.max(sup,o[5]);if(jh<=sup){jh=sup;vy=0}
 B.position.set(0,jh,0);B.rotation.set(0,0,0);
@@ -364,6 +386,10 @@ if(dance){
   animateDance(avatar,dance,danceTime);
 }
 if(strike){strike.t+=dt;const k=Math.sin(Math.min(1,strike.t/.28)*Math.PI);if(strike.kind==="punch"){arms[1].rotation.set(-1.55*k,0,-.15);fore[1].rotation.x=-.55*k;B.rotation.y=.12*k}else{legs[1].rotation.set(-1.45*k,0,.08);B.rotation.x=-.18*k;arms[0].rotation.z=.35*k}if(strike.t>.42){strike=null;pb.classList.remove("on")}}
+kebal-=dt;if(kd){kd.t+=dt;
+  if(kd.t<.66){const h=walk(P.position.x+kd.vx*dt,P.position.z+kd.vz*dt,P.position.y,0);if(h!==null){P.position.x+=kd.vx*dt;P.position.z+=kd.vz*dt;P.position.y=h}kd.vx*=Math.exp(-2.5*dt);kd.vz*=Math.exp(-2.5*dt)}
+  else if(!kd.landed){kd.landed=true;const pos=P.position.clone();pos.y+=.2;burst(pos,0xd8c49a);shake=.15}
+  if(kd.t>=KD_LAMA){pulihkanPose(avatar);kd=null;kebal=2}else poseJatuh(avatar,kd.t)}
 sh.position.y=sup+.02;sh.scale.setScalar(Math.max(.5,1-(jh-sup)*.2));tag.position.y=2.64*B.scale.y+1.26+jh;
 // Tarik kamera sedikit di foyer dan auditorium agar pintu dan panggung terlihat.
 const wide=P.position.x<50?sat((P.position.x-14)/8)*sat((21-P.position.z)/3):0;
