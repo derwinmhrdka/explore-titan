@@ -314,7 +314,7 @@ function darah(pos,dx,dz){for(let i=0;i<22;i++){const m=new T.Mesh(new T.BoxGeom
 function hitNpc(g,kind){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y),npc=g.userData.npc;
 g.rotation.y=Math.atan2(-fx,-fz);g.userData.combat={t:0,vx:fx*3.2,vz:fz*3.2,landed:false};
 const marahDia=npc.guard||Math.random()<.75;npc.target=null;npc.idle=3;npc.marah=marahDia?10:0;npc.pukulT=0;
-const pos=g.position.clone();pos.y+=2.2*g.scale.y;darah(pos,fx,fz);burst(pos,0xffe08a);const word=wordSprite(kind==="tebas"?"SRET!":"POW!","#fff4c2");word.position.copy(pos);word.position.y+=.35;showReact(g,marahDia?"marah":"takut");shake=.18;hitfx.style.opacity=.6}
+const pos=g.position.clone();pos.y+=2.2*g.scale.y;if(kind!=="tebas"&&kind!=="air")darah(pos,fx,fz);burst(pos,kind==="air"?0x55d6ff:0xffe08a);const word=wordSprite(kind==="air"?"BYUR!":"POW!","#fff4c2");word.position.copy(pos);word.position.y+=.35;showReact(g,marahDia?"marah":"takut");shake=.18;hitfx.style.opacity=.6}
 // pemain kena pukul balik
 let kd=null,kebal=0;
 function hitPlayer(g){if(kd||kebal>0||ride||drill.active||!playing)return false;
@@ -335,7 +335,7 @@ if(npc.guard)return false;
 const step=2.3*dt,x=p.x+dx/d*step,z=p.z+dz/d*step;if(free(x,z)){p.x=x;p.z=z;npc.walkTime+=dt*11;walkPose(rig,npc.walkTime,.8)}else walkPose(rig,0,0);
 return true}
 function findTarget(){const fx=Math.sin(P.rotation.y),fz=Math.cos(P.rotation.y);let best=null,score=1e9;for(const g of people){if(!g.visible||g.userData.combat?.t>=0)continue;const dx=g.position.x-P.position.x,dz=g.position.z-P.position.z,dist=Math.hypot(dx,dz);if(dist>3.4||dist<.05)continue;const align=(dx*fx+dz*fz)/dist;if(align<.15&&dist>1.35)continue;const s=dist-align;if(s<score){score=s;best=g}}return best}
-function doStrike(){if(!playing||strike||kd)return;setDance(null);if(katana.aktif){strike={kind:"tebas",t:0};pb.classList.add("on");katana.tebas();return}const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
+function doStrike(){if(strike&&strike.kind==="senjata")senjata.antre();if(!playing||strike||kd)return;setDance(null);if(senjata.aktif){senjata.serang();return}const kind="punch";strike={kind,t:0,hit:false};pb.classList.add("on");const target=findTarget();if(target)hitNpc(target,kind);else{const pos=P.position.clone();pos.x+=Math.sin(P.rotation.y)*1.3;pos.z+=Math.cos(P.rotation.y)*1.3;pos.y+=kind==="kick"?1.1:1.8;burst(pos,0xfff1c4);shake=.08;hitfx.style.opacity=.35}}
 pb.onpointerdown=e=>{e.preventDefault();doStrike()};pb.onclick=e=>{if(!e.detail)doStrike()};
 function stepCombat(g,dt){const c=g.userData.combat;if(!c||c.t<0)return false;c.t+=dt;const npc=g.userData.npc;
 if(c.t<.66){const x=g.position.x+c.vx*dt,z=g.position.z+c.vz*dt;if(!npc.guard&&free(x,z)){g.position.x=x;g.position.z=z}c.vx*=Math.exp(-2.5*dt);c.vz*=Math.exp(-2.5*dt)}
@@ -365,7 +365,7 @@ function bubble(dt){talkT-=dt;let on=talk&&talkT>0&&talk.visible&&!(reactT>0&&ta
 // objek dalam gedung disembunyikan saat dilihat dari luar
 const isDalam=({x,z})=>z<20||x>80;
 const wallSet=new Set(walls);
-const katana=createKatana();
+const senjata=createSenjata();
 const dalam=S.children.filter(o=>o!==P&&o!==sky&&o!==gedung&&o!==sun&&o!==sun.target&&!o.isLight&&isDalam(o.position));
 for(const o of dalam)o.userData.v=o.visible;
 let fc=0,ft=0;
@@ -386,7 +386,7 @@ if(dance){
   danceTime+=dt;
   animateDance(avatar,dance,danceTime);
 }
-if(strike){strike.t+=dt;const k=Math.sin(Math.min(1,strike.t/.28)*Math.PI);if(strike.kind==="tebas"){const u=Math.min(1,strike.t/.3),a=u<.3?u/.3:0,s=u<.3?0:(u-.3)/.7;arms[1].rotation.set(u<.3?-2.8*a:-2.8+2.4*s,0,-.2);fore[1].rotation.x=-.3;B.rotation.y=u<.3?-.35*a:-.35+.75*s}else if(strike.kind==="punch"){arms[1].rotation.set(-1.55*k,0,-.15);fore[1].rotation.x=-.55*k;B.rotation.y=.12*k}else{legs[1].rotation.set(-1.45*k,0,.08);B.rotation.x=-.18*k;arms[0].rotation.z=.35*k}if(strike.t>.42){strike=null;pb.classList.remove("on")}}
+if(strike){strike.t+=dt;const k=Math.sin(Math.min(1,strike.t/.28)*Math.PI);if(strike.kind==="senjata")senjata.pose(strike.t);else if(strike.kind==="punch"){arms[1].rotation.set(-1.55*k,0,-.15);fore[1].rotation.x=-.55*k;B.rotation.y=.12*k}else{legs[1].rotation.set(-1.45*k,0,.08);B.rotation.x=-.18*k;arms[0].rotation.z=.35*k}if(strike.t>(strike.lama||.42)){strike=null;pb.classList.remove("on")}}
 kebal-=dt;if(kd){kd.t+=dt;
   if(kd.t<.66){const h=walk(P.position.x+kd.vx*dt,P.position.z+kd.vz*dt,P.position.y,0);if(h!==null){P.position.x+=kd.vx*dt;P.position.z+=kd.vz*dt;P.position.y=h}kd.vx*=Math.exp(-2.5*dt);kd.vz*=Math.exp(-2.5*dt)}
   else if(!kd.landed){kd.landed=true;const pos=P.position.clone();pos.y+=.2;burst(pos,0xd8c49a);shake=.15}
@@ -421,5 +421,5 @@ bot.visible=(P.position.z-20)*(C.position.z-20)>0;
 ground.theater.interior.visible=!gedung.visible&&P.position.x>10&&P.position.x<50;
 ground.theater.screen.visible=C.position.z>-43.7;
 concert.update(now,dt);
-katana.update(dt);bubble(dt);stepFx(dt);R.render(S,C);requestAnimationFrame(loop)}
+senjata.update(dt);bubble(dt);stepFx(dt);R.render(S,C);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
